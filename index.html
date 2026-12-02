@@ -1716,7 +1716,13 @@ document.addEventListener('submit', function (ev) {
     SB.auth.onAuthStateChange(function (_e, sess) { setMe(sess); });
   } catch (e) { LIVE = false; DB = null; ME = null; events = SAMPLES; READY = true; tryPending(); render(); updateAuthBtn(); return; }
   updateAuthBtn();
-  var bad = function () { toast(t('tErr')); };
+  var bad = function (e) {
+    var m = (e && (e.message || e.code || e.details)) || '';
+    try { console.error('Gather data error', e); } catch (x) {}
+    if (!READY) { events = []; READY = true; render(); }
+    toast(t('tErr') + (m ? ' (' + String(m).slice(0, 90) + ')' : ''));
+    clearTimeout(toast.h); toast.h = setTimeout(function () { var el = document.getElementById('toast'); if (el) el.classList.remove('on'); }, 20000);
+  };
   watch('events', rowToEvent, function (snap) { RAW = snap.docs.map(function (d) { return Object.assign({}, d.data(), { id: d.id }); }); rebuild(); }, bad);
   watch('rsvps', function (r) { return { eventId: r.event_id, uid: r.user_id }; }, function (snap) { RS = snap.docs.map(function (d) { return Object.assign({}, d.data()); }); rebuild(); }, bad);
 })();
