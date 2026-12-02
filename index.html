@@ -1,0 +1,1720 @@
+<title>Gather</title>
+<meta name="description" content="Post a plan, join one, meet like-minded people near you.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+Malayalam:wght@400;600;800&display=swap">
+<style>
+/* (older note) Layout: a dark social-app feed. Near-black page, search pill, plain text day chips with one purple pill, dark ticket cards with a violet date stub, and a floating glass tab bar. Manrope throughout, heavy for titles. Dark only on purpose. */
+:root {
+  color-scheme: light;
+  --bg: #F1EBDC;
+  --card: #FBF8EF;
+  --card-2: #E7DFCB;
+  --text: #1B2A21;
+  --muted: #6A7064;
+  --line: #D6CCB5;
+  --brand: #BC3F3F;
+  --brand-hover: #17462D;
+  --brand-soft: #BC3F3F;
+  --tint: #BC3F3F;
+  --tint-ink: #BFD6C5;
+  --ok: #2E8B57;
+  --hi: #E8A93B;
+  --f-sans: "Barlow", "Noto Sans Devanagari", "Noto Sans Malayalam", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --f-cond: "Barlow Condensed", "Barlow", "Noto Sans Devanagari", "Noto Sans Malayalam", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--f-sans); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 14px 130px;
+  min-height: 100vh;
+}
+.app { max-width: 480px; margin-inline: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brand-soft); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mark { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1; margin: 0; color: var(--text); }
+.langpick { position: relative; display: block; }
+.langpick::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.langpick select { -webkit-appearance: none; appearance: none; border: 0; background: var(--card); color: var(--text); font-weight: 600; font-size: 0.88rem; padding: 8px 30px 8px 14px; border-radius: 999px; cursor: pointer; }
+.langpick select option { color: #000; background: #fff; }
+
+.search { display: flex; align-items: center; gap: 10px; margin-top: 16px; background: var(--card); border-radius: 999px; padding: 0 18px; }
+.search[hidden] { display: none; }
+.search svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+.search input { flex: 1; min-width: 0; background: none; border: 0; padding: 14px 0; font-size: 1rem; color: var(--text); }
+.search input::placeholder { color: var(--muted); }
+.search input:focus-visible { outline: none; }
+.search:focus-within { box-shadow: 0 0 0 2px var(--brand); }
+
+.loc { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 14px; border: 0; background: none; color: var(--brand-soft); font-weight: 700; font-size: 0.92rem; padding: 4px 0; cursor: pointer; text-align: left; }
+.loc[hidden] { display: none; }
+.loc::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--brand-soft); }
+.loc span { color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+.lede { margin: 14px 0 2px; font-weight: 800; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.count { margin: 0; font-size: 0.95rem; color: var(--muted); }
+.lede:empty, .count:empty { display: none; }
+.note { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
+.intro { margin: 0; font-size: 1rem; color: var(--muted); max-width: 46ch; }
+
+.when { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
+.wbtn { border: 0; background: none; color: var(--muted); font-weight: 700; font-size: 0.95rem; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+.wbtn:hover { color: var(--text); }
+.wbtn[aria-pressed="true"] { background: var(--brand); color: #fff; }
+
+.list { display: grid; gap: 14px; padding-top: 8px; }
+.tkw { position: relative; cursor: pointer; }
+.tkw.static { cursor: default; }
+.tk { position: relative; display: grid; grid-template-columns: 66px minmax(0, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+.tkw:hover .tk { border-color: #3C3950; }
+.tk::before, .tk::after { content: ""; position: absolute; left: 59px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+.tk::before { top: -8px; clip-path: inset(50% 0 0 0); }
+.tk::after { bottom: -8px; clip-path: inset(0 0 50% 0); }
+.stub { display: grid; align-content: center; justify-items: center; text-align: center; padding: 10px 2px; min-width: 0; background: var(--tint); border-right: 1.5px dashed #4A3F7A; border-radius: 17px 0 0 17px; }
+.stub .dow, .stub .mon { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 0.74rem; color: var(--tint-ink); }
+.stub .num { font-weight: 800; font-size: 1.6rem; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--text); }
+.tb { display: grid; gap: 3px; align-content: start; min-width: 0; padding: 14px 16px 15px; }
+.title { font-weight: 800; font-size: 1.05rem; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+.where { font-size: 0.88rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.where b { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.sign { font-size: 0.84rem; color: var(--muted); overflow-wrap: anywhere; }
+.seats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.holes { display: flex; gap: 4px; flex-wrap: wrap; }
+.holes i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #4A4760; display: block; }
+.holes i.on { background: var(--brand-soft); border-color: var(--brand-soft); }
+.seats b { font-size: 0.82rem; font-weight: 700; }
+.stamprow { display: flex; margin-bottom: 4px; }
+.badge { display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.09); color: var(--text); font-size: 0.78rem; font-weight: 700; padding: 3px 11px 3px 9px; border-radius: 999px; }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.tkw.big .title { font-size: 1.4rem; line-height: 1.25; font-weight: 800; }
+.tkw.big .tb { min-height: 120px; }
+
+.detail { display: grid; gap: 18px; }
+.back { justify-self: start; background: none; border: 0; padding: 4px 0; color: var(--brand-soft); font-weight: 700; font-size: 0.95rem; cursor: pointer; text-align: left; }
+.rows { display: grid; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 0 18px; }
+.rows div { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 0.95rem; }
+.rows div:first-child { border-top: 0; }
+.rows span:first-child { color: var(--muted); flex: none; }
+.rows span:last-child { font-weight: 700; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.sticky { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px 18px; font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
+.sticky b { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.actions { display: grid; gap: 12px; }
+.slip { width: 100%; border: 0; border-radius: 999px; padding: 15px 22px; background: var(--brand); color: #fff; font-weight: 800; font-size: 1rem; line-height: 1.2; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; }
+.slip:hover:not([disabled]) { background: var(--brand-hover); }
+.slip[disabled] { background: var(--card-2); color: var(--muted); cursor: default; }
+.linkbtn { justify-self: center; background: none; border: 0; color: var(--brand-soft); font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+
+.page { font-weight: 800; font-size: 1.7rem; letter-spacing: -0.02em; line-height: 1.2; margin: 20px 0 6px; overflow-wrap: anywhere; text-wrap: balance; }
+.sub { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 24px 0 4px; }
+.empty { border: 1.5px dashed #3C3950; border-radius: 18px; padding: 24px 16px; text-align: center; font-size: 0.95rem; color: var(--muted); display: grid; gap: 10px; justify-items: center; margin-top: 8px; }
+
+.fb { display: grid; min-width: 0; }
+.fb > span { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; }
+.fb input { width: 100%; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px; font-size: 1rem; }
+.fb input::placeholder { color: var(--muted); }
+.fb input:focus { border-color: var(--brand); outline: 0; }
+.cities { display: grid; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.cityrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; background: none; border: 0; border-top: 1px solid var(--line); padding: 15px 18px; font-size: 1rem; cursor: pointer; text-align: left; }
+.cityrow:first-child { border-top: 0; }
+.cityrow:hover { background: var(--card-2); }
+.cityrow b { font-weight: 700; }
+.cityrow small { color: var(--muted); font-size: 0.85rem; }
+.cityrow[aria-current="true"] b::after { content: " \2713"; color: var(--brand-soft); }
+
+.preview { margin: 16px 0 18px; }
+.sheetw { display: block; }
+.sheet { background: var(--card); border: 1px solid var(--line); border-radius: 20px; display: grid; gap: 16px; padding: 20px 18px; }
+.f { display: grid; min-width: 0; }
+.f > span { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; display: block; }
+.f input, .f select, .f textarea { display: block; width: 100%; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; background: var(--card-2); color: var(--text); border: 1px solid transparent; border-radius: 14px; padding: 12px 14px; min-height: 48px; font-size: 1rem; text-align: left; color-scheme: dark; }
+.f input::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
+.f input::placeholder, .f textarea::placeholder { color: var(--muted); }
+.f input:focus, .f textarea:focus { border-color: var(--brand); outline: 0; }
+.f textarea { min-height: 88px; resize: vertical; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.two > * { min-width: 0; }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--card); border-radius: 999px; padding: 4px; margin: 2px 0 12px; }
+.seg button { border: 0; background: none; color: var(--muted); font-weight: 700; font-size: 0.9rem; padding: 9px 12px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--card-2); color: var(--text); }
+.mapbox { background: #15141B; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.mapsvg { display: block; width: 100%; height: auto; }
+.mapt { font: 700 10px var(--f-sans); fill: #9C9AAB; }
+.pin { cursor: pointer; }
+.pin path { fill: var(--brand); stroke: #0E0D13; stroke-width: 1.5; }
+.pin text { font: 800 11px var(--f-sans); fill: #fff; pointer-events: none; }
+.pin.full path { fill: #5A5870; }
+.pin.sel path { fill: #fff; stroke: var(--brand); stroke-width: 2.5; }
+.pin.sel text { fill: #3A2C80; }
+.pin:focus { outline: none; }
+.pin:focus-visible path { stroke: var(--brand-soft); stroke-width: 3; }
+.pinchips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 6px; scrollbar-width: none; }
+.pinchips::-webkit-scrollbar { display: none; }
+.pinchip { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--card); color: var(--text); font-weight: 800; cursor: pointer; }
+.pinchip[aria-pressed="true"] { background: var(--brand); color: #fff; }
+a.slip { text-decoration: none; }
+.slip.alt { background: var(--card-2); color: var(--text); }
+.slip.alt:hover { background: #2E2C3A; }
+
+nav { position: fixed; z-index: 40; left: max(14px, env(safe-area-inset-left, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 452px; margin-inline: auto; padding: 8px; border-radius: 32px; background: rgba(46, 43, 60, 0.58); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+nav div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+nav button { background: none; border: 0; border-radius: 24px; padding: 9px 4px 8px; display: grid; justify-items: center; gap: 3px; font-weight: 700; font-size: 0.74rem; color: #E8E6F2; cursor: pointer; overflow-wrap: anywhere; }
+nav button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav button[aria-current="page"] { background: rgba(114, 88, 218, 0.38); color: #CFC4FF; }
+#toast { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); background: #F4F3F8; color: #14131A; padding: 11px 18px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: calc(100vw - 32px); text-align: center; }
+#toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+
+.mark { display: flex; align-items: center; gap: 10px; }
+.logo.sm { width: 30px; height: 30px; flex: none; }
+#splash { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: splashout .5s ease 1.5s forwards; }
+#splash .logo { width: 92px; height: 92px; animation: logoin .7s cubic-bezier(.2,.9,.3,1.2) both; }
+#splash .sname { font-weight: 800; font-size: 1.9rem; letter-spacing: -0.02em; animation: logoin .7s ease .25s both; }
+#splash.gone { display: none; }
+@keyframes logoin { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes splashout { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { #splash, #splash .logo, #splash .sname { animation-duration: .01s; } #splash { animation-delay: 1s; } }
+
+/* Forest and cream, condensed poster type, real-ticket cards */
+body { font-size: 17px; }
+:focus-visible { outline-color: var(--brand); }
+.mark, .lede, .page, .title, .sub, .wbtn, .slip, .seg button, nav button, .stub .dow, .stub .mon, .stub .num, .pinchip, .badge, .cityrow b { font-family: var(--f-cond); }
+.mark { font-size: 1.9rem; font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; }
+.lede { font-size: 2.1rem; font-weight: 800; line-height: 1.02; text-transform: uppercase; letter-spacing: 0.005em; }
+.page { font-size: 2.2rem; font-weight: 800; line-height: 1.02; text-transform: uppercase; letter-spacing: 0.005em; }
+.sub { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.wbtn { font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 7px 14px; border-radius: 6px; }
+.wbtn[aria-pressed="true"] { background: var(--brand); color: #F6F1E2; }
+.slip { border-radius: 8px; font-size: 1.25rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #F6F1E2; }
+.slip[disabled] { background: var(--card-2); color: var(--muted); }
+.slip.alt { background: var(--card-2); color: var(--text); }
+.slip.alt:hover { background: #DDD3BB; }
+.seg { background: var(--card-2); border-radius: 8px; }
+.seg button { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(40, 50, 30, 0.15); }
+.search { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.loc, .back, .linkbtn { color: var(--brand); }
+.loc::before { background: var(--brand); }
+.rows, .sticky, .sheet, .cities { border-radius: 10px; }
+.empty { border-color: #BDB297; border-radius: 10px; }
+.f input, .f select, .f textarea { background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.f input:focus, .f textarea:focus { border-color: var(--brand); }
+.badge { background: rgba(31, 90, 58, 0.12); font-size: 0.95rem; letter-spacing: 0.05em; text-transform: uppercase; }
+
+.tk { background: #FFFDF6; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 1px 0 rgba(40, 50, 30, 0.08), 0 8px 16px -10px rgba(40, 50, 30, 0.35); grid-template-columns: 72px minmax(0, 1fr); }
+.tkw:hover .tk { border-color: #B9AE93; }
+.tk::before, .tk::after { left: 65px; background: var(--bg); border: 1px solid var(--line); }
+.stub { background: var(--tint); border-right: 2px dashed rgba(246, 241, 226, 0.55); border-radius: 7px 0 0 7px; padding: 12px 2px; }
+.stub .dow, .stub .mon { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tint-ink); }
+.stub .num { font-size: 2.5rem; font-weight: 800; line-height: 0.95; color: #F6F1E2; }
+.title { font-size: 1.5rem; font-weight: 800; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.01em; }
+.tkw.big .title { font-size: 1.9rem; line-height: 1.02; }
+.where { color: #4E564B; }
+.where b { font-family: var(--f-cond); font-size: 1.1rem; font-weight: 700; }
+.holes i { border-color: #A59A80; }
+.holes i.on { background: var(--brand); border-color: var(--brand); }
+.bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.bar i { display: block; height: 24px; flex: 1; max-width: 140px; background: repeating-linear-gradient(90deg, var(--text) 0 2px, transparent 2px 4px, var(--text) 4px 5px, transparent 5px 8px, var(--text) 8px 11px, transparent 11px 13px, var(--text) 13px 14px, transparent 14px 17px, var(--text) 17px 19px, transparent 19px 21px); opacity: 0.85; }
+.bar span { font-family: var(--f-cond); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.14em; color: var(--muted); white-space: nowrap; }
+
+.mapbox { background: #E8E0CB; border-color: var(--line); border-radius: 10px; }
+.mapt { fill: #6A7064; font-family: var(--f-sans); }
+.pin path { fill: var(--brand); stroke: #F1EBDC; }
+.pin text { fill: #F6F1E2; font-family: var(--f-cond); font-size: 13px; }
+.pin.full path { fill: #9C9580; }
+.pin.sel path { fill: var(--hi); stroke: var(--text); stroke-width: 2; }
+.pin.sel text { fill: var(--text); }
+.pin:focus-visible path { stroke: var(--text); }
+.pinchip { background: var(--card-2); color: var(--text); border-radius: 8px; font-size: 1.1rem; }
+.pinchip[aria-pressed="true"] { background: var(--brand); color: #F6F1E2; }
+
+nav { background: rgba(251, 248, 239, 0.72); border: 1px solid rgba(27, 42, 33, 0.12); box-shadow: 0 10px 28px rgba(40, 50, 30, 0.22); border-radius: 22px; }
+nav button { color: #4E564B; border-radius: 16px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; }
+nav button[aria-current="page"] { background: rgba(31, 90, 58, 0.16); color: var(--brand); }
+#toast { background: var(--text); color: #F6F1E2; box-shadow: 0 6px 20px rgba(40, 50, 30, 0.35); border-radius: 8px; }
+#splash .sname { font-family: var(--f-cond); text-transform: uppercase; letter-spacing: 0.04em; font-size: 2.4rem; }
+
+/* lighter greens, contour-line background, more solid tab bar */
+:root { --brand: #BC3F3F; --brand-hover: #2F7A52; --brand-soft: #2F7A52; --tint: #4A9A70; --tint-ink: #DCEBDD; --card-2: #E4DDC8; }
+body { background-color: var(--bg); background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 800%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cg fill=%22none%22 stroke=%22%232F7A52%22 stroke-opacity=%22.16%22 stroke-width=%221.1%22%3E%3Cpath d=%22M120.5 170.0 L121.3 172.2 L120.8 174.3 L119.3 176.3 L117.2 177.9 L115.0 179.3 L113.1 180.7 L111.4 182.0 L109.9 183.3 L108.3 184.6 L106.5 185.7 L104.4 186.5 L102.3 187.0 L100.1 187.3 L98.1 187.7 L96.1 188.2 L94.2 188.8 L92.1 189.4 L90.0 189.7 L87.9 189.6 L85.8 189.1 L83.8 188.5 L81.9 187.9 L79.7 187.7 L77.2 187.8 L74.3 188.0 L71.1 188.0 L68.1 187.6 L65.6 186.4 L64.1 184.5 L63.5 182.2 L63.7 179.8 L64.4 177.5 L65.1 175.3 L65.7 173.4 L66.2 171.7 L66.8 170.0 L67.4 168.4 L68.2 166.9 L69.0 165.5 L69.6 164.0 L69.8 162.4 L69.6 160.6 L69.5 158.5 L69.6 156.3 L70.3 154.2 L71.7 152.6 L73.8 151.5 L76.2 150.9 L78.7 150.5 L81.0 150.1 L83.1 149.5 L85.3 148.5 L87.5 147.5 L90.0 146.7 L92.6 146.5 L95.1 147.0 L97.3 148.2 L99.2 149.8 L100.8 151.4 L102.3 153.0 L103.6 154.4 L104.9 155.8 L106.1 157.1 L107.0 158.6 L107.8 160.0 L108.6 161.4 L109.7 162.7 L111.3 163.8 L113.5 165.0 L116.1 166.3 L118.7 168.0Z%22/%3E%3Cpath d=%22M149.0 170.0 L150.3 174.2 L149.2 178.3 L146.1 182.0 L142.0 185.1 L137.7 187.8 L134.0 190.3 L130.8 192.9 L128.0 195.5 L125.1 198.1 L121.7 200.2 L117.8 201.8 L113.6 202.7 L109.5 203.4 L105.5 204.1 L101.7 205.0 L98.0 206.1 L94.1 207.2 L90.0 207.8 L85.9 207.6 L81.9 206.8 L78.1 205.6 L74.2 204.7 L70.0 204.3 L65.1 204.5 L59.4 205.0 L53.3 205.0 L47.5 204.0 L43.0 201.6 L40.2 197.9 L39.3 193.4 L39.9 188.7 L41.3 184.2 L42.8 180.1 L44.0 176.5 L44.8 173.2 L45.7 170.0 L46.7 167.0 L48.0 164.1 L49.4 161.3 L50.3 158.4 L50.7 155.3 L50.5 151.7 L50.2 147.7 L50.5 143.5 L52.0 139.6 L54.9 136.5 L58.9 134.5 L63.5 133.3 L68.2 132.6 L72.6 131.8 L76.8 130.5 L80.9 128.6 L85.2 126.6 L90.0 125.1 L94.9 124.8 L99.7 125.9 L104.0 128.2 L107.6 131.3 L110.6 134.6 L113.3 137.7 L115.9 140.4 L118.3 143.0 L120.6 145.5 L122.6 148.1 L124.3 150.8 L126.0 153.4 L128.3 155.7 L131.6 157.9 L135.9 160.2 L140.9 162.8 L145.6 166.1Z%22/%3E%3Cpath d=%22M177.8 170.0 L179.4 176.3 L177.4 182.3 L172.6 187.7 L166.4 192.2 L160.1 196.1 L154.5 199.8 L150.0 203.6 L146.0 207.6 L141.8 211.5 L136.9 214.7 L131.2 217.1 L125.0 218.5 L118.8 219.5 L112.9 220.4 L107.3 221.7 L101.8 223.3 L96.0 224.8 L90.0 225.7 L83.9 225.6 L78.0 224.5 L72.3 222.9 L66.5 221.7 L60.1 221.2 L52.7 221.6 L44.2 222.3 L35.2 222.2 L26.8 220.5 L20.2 216.8 L16.4 211.3 L15.3 204.5 L16.5 197.4 L18.8 190.7 L21.1 184.8 L22.8 179.5 L23.9 174.6 L24.9 170.0 L26.1 165.5 L27.7 161.2 L29.4 157.0 L30.7 152.7 L31.2 148.0 L30.9 142.7 L30.7 136.8 L31.3 130.6 L33.7 124.9 L38.0 120.4 L44.0 117.5 L50.9 115.8 L57.8 114.8 L64.3 113.5 L70.4 111.4 L76.4 108.5 L82.9 105.5 L90.0 103.3 L97.3 102.9 L104.4 104.7 L110.7 108.3 L115.9 113.1 L120.2 118.1 L124.1 122.7 L127.8 126.8 L131.5 130.4 L135.0 134.0 L138.1 137.7 L140.9 141.5 L143.7 145.2 L147.4 148.6 L152.4 151.8 L158.9 155.2 L166.3 159.2 L173.1 164.2Z%22/%3E%3Cpath d=%22M206.8 170.0 L208.4 178.3 L205.4 186.3 L198.8 193.3 L190.4 199.2 L182.0 204.3 L174.8 209.2 L169.0 214.2 L163.9 219.6 L158.5 224.8 L152.2 229.3 L144.7 232.5 L136.5 234.4 L128.2 235.6 L120.4 236.7 L112.9 238.3 L105.5 240.4 L97.9 242.4 L90.0 243.6 L82.0 243.5 L74.1 242.2 L66.4 240.4 L58.6 239.0 L50.0 238.6 L40.1 239.1 L28.8 239.9 L16.9 239.7 L5.9 237.3 L-2.5 232.1 L-7.3 224.5 L-8.2 215.4 L-6.3 205.9 L-3.1 197.1 L0.0 189.3 L2.2 182.4 L3.4 176.1 L4.2 170.0 L5.4 164.1 L7.2 158.3 L9.1 152.7 L10.7 146.9 L11.3 140.6 L11.1 133.5 L10.9 125.7 L12.0 117.6 L15.3 110.2 L21.2 104.4 L29.2 100.5 L38.3 98.4 L47.4 96.9 L55.9 95.1 L64.0 92.2 L72.0 88.3 L80.6 84.3 L90.0 81.5 L99.7 81.1 L109.0 83.6 L117.2 88.7 L124.0 95.2 L129.6 102.0 L134.6 108.2 L139.5 113.5 L144.4 118.1 L149.2 122.7 L153.6 127.3 L157.6 132.1 L161.8 136.8 L167.0 141.3 L173.9 145.6 L182.6 150.1 L192.2 155.6 L200.9 162.2Z%22/%3E%3Cpath d=%22M236.0 170.0 L237.4 180.3 L233.2 190.2 L224.6 198.9 L214.0 206.1 L203.5 212.3 L194.7 218.4 L187.7 224.7 L181.7 231.5 L175.2 238.2 L167.4 243.8 L158.2 247.9 L148.0 250.3 L137.6 251.7 L127.8 253.0 L118.4 254.8 L109.2 257.3 L99.8 259.7 L90.0 261.3 L80.0 261.4 L70.1 260.1 L60.5 258.1 L50.6 256.6 L39.7 256.2 L27.2 257.0 L13.1 257.9 L-1.7 257.4 L-15.1 254.1 L-25.2 247.3 L-30.7 237.6 L-31.4 226.1 L-28.6 214.2 L-24.3 203.3 L-20.4 193.7 L-18.0 185.2 L-16.8 177.5 L-16.2 170.0 L-15.3 162.6 L-13.6 155.4 L-11.5 148.2 L-9.8 140.9 L-9.0 133.1 L-9.1 124.2 L-9.1 114.5 L-7.5 104.6 L-3.1 95.5 L4.4 88.4 L14.4 83.6 L25.7 80.9 L37.0 79.1 L47.6 76.7 L57.5 73.0 L67.5 68.0 L78.3 62.9 L90.0 59.5 L102.1 59.2 L113.7 62.6 L123.8 69.2 L132.0 77.6 L138.8 86.2 L144.9 94.0 L150.8 100.5 L157.0 106.1 L163.2 111.4 L169.1 116.9 L174.6 122.6 L180.3 128.3 L187.2 133.8 L196.0 139.1 L206.9 144.9 L218.6 151.9 L229.1 160.3Z%22/%3E%3Cpath d=%22M265.2 170.0 L266.3 182.3 L260.7 194.1 L250.1 204.3 L237.1 212.8 L224.7 220.2 L214.4 227.4 L206.3 235.2 L199.4 243.4 L191.9 251.6 L182.8 258.5 L171.7 263.4 L159.4 266.2 L147.0 267.8 L135.1 269.2 L123.9 271.2 L112.9 274.0 L101.7 276.9 L90.0 279.0 L78.0 279.3 L66.2 278.1 L54.5 276.1 L42.4 274.6 L29.2 274.3 L14.0 275.3 L-3.0 276.2 L-20.4 275.3 L-36.2 270.9 L-47.8 262.5 L-53.8 250.5 L-54.1 236.5 L-50.3 222.3 L-45.0 209.3 L-40.3 197.9 L-37.6 188.0 L-36.8 178.9 L-36.7 170.0 L-36.2 161.2 L-34.7 152.4 L-32.5 143.7 L-30.6 134.9 L-29.7 125.4 L-29.5 114.8 L-29.2 103.2 L-26.9 91.5 L-21.5 80.8 L-12.4 72.4 L-0.3 66.8 L13.2 63.5 L26.6 61.2 L39.1 58.2 L51.0 53.6 L63.0 47.5 L75.9 41.5 L90.0 37.5 L104.5 37.4 L118.3 41.8 L130.2 50.0 L139.9 60.4 L147.8 70.9 L154.8 80.2 L161.9 87.8 L169.5 94.2 L177.2 100.2 L184.8 106.4 L191.9 112.9 L199.3 119.5 L207.9 126.0 L218.7 132.5 L231.7 139.6 L245.5 148.1 L257.6 158.3Z%22/%3E%3Cpath d=%22M294.3 170.0 L294.9 184.3 L287.8 197.9 L275.1 209.7 L259.9 219.5 L245.5 228.0 L233.8 236.4 L224.8 245.5 L217.1 255.3 L208.7 264.9 L198.2 273.1 L185.3 278.9 L170.9 282.2 L156.4 283.8 L142.4 285.2 L129.3 287.4 L116.6 290.6 L103.6 294.1 L90.0 296.6 L76.1 297.4 L62.2 296.3 L48.3 294.4 L34.1 292.9 L18.4 292.8 L0.6 293.9 L-19.2 294.8 L-39.4 293.3 L-57.3 287.8 L-70.3 277.6 L-76.5 263.3 L-76.3 246.8 L-71.4 230.2 L-64.9 215.1 L-59.6 202.1 L-56.9 190.7 L-56.5 180.3 L-57.1 170.0 L-57.2 159.7 L-56.1 149.4 L-54.0 139.1 L-51.9 128.7 L-50.6 117.5 L-50.2 105.3 L-49.4 91.9 L-46.4 78.4 L-39.8 66.1 L-29.1 56.5 L-15.0 50.0 L0.6 46.2 L16.1 43.3 L30.7 39.6 L44.5 34.0 L58.5 26.9 L73.6 19.9 L90.0 15.4 L106.9 15.6 L122.8 21.2 L136.5 31.2 L147.5 43.5 L156.5 55.9 L164.5 66.7 L172.8 75.4 L181.8 82.5 L191.2 89.0 L200.5 95.8 L209.5 103.0 L218.7 110.5 L229.3 118.0 L242.1 125.7 L257.1 134.2 L272.8 144.2 L286.3 156.3Z%22/%3E%3Cpath d=%22M323.4 170.0 L323.3 186.3 L314.6 201.7 L299.7 214.9 L282.3 226.0 L266.0 235.7 L253.0 245.3 L243.2 255.8 L234.8 267.2 L225.5 278.4 L213.6 287.8 L198.9 294.4 L182.4 298.1 L165.7 299.8 L149.7 301.2 L134.7 303.5 L120.2 307.0 L105.4 311.1 L90.0 314.2 L74.1 315.5 L58.1 314.8 L42.1 313.0 L25.5 311.7 L7.4 311.8 L-13.1 312.9 L-35.7 313.6 L-58.4 311.5 L-78.4 304.7 L-92.5 292.5 L-98.9 275.8 L-97.9 256.8 L-91.9 237.8 L-84.3 220.8 L-78.4 206.1 L-75.8 193.4 L-76.1 181.6 L-77.6 170.0 L-78.6 158.2 L-77.9 146.3 L-75.8 134.5 L-73.5 122.4 L-71.9 109.6 L-71.0 95.6 L-69.7 80.5 L-65.9 65.3 L-58.1 51.5 L-45.7 40.6 L-29.7 33.3 L-11.9 28.8 L5.7 25.3 L22.2 20.9 L37.9 14.3 L53.9 6.1 L71.2 -1.8 L90.0 -6.6 L109.2 -6.0 L127.3 0.8 L142.7 12.6 L155.0 27.1 L164.9 41.4 L174.0 53.6 L183.4 63.2 L194.0 70.9 L205.2 77.8 L216.5 85.1 L227.6 92.9 L238.8 101.3 L251.2 109.8 L266.0 118.7 L283.0 128.6 L300.4 140.3 L315.0 154.2Z%22/%3E%3Cpath d=%22M352.4 170.0 L351.3 188.3 L340.9 205.4 L323.8 220.1 L304.3 232.4 L286.3 243.2 L272.1 254.1 L261.6 266.1 L252.5 279.1 L242.3 291.9 L229.1 302.6 L212.6 310.0 L193.9 314.0 L174.9 315.7 L156.9 317.0 L140.0 319.4 L123.8 323.3 L107.3 328.0 L90.0 331.9 L72.1 333.8 L54.0 333.5 L35.7 332.1 L16.8 330.9 L-3.9 331.1 L-27.1 332.2 L-52.3 332.6 L-77.5 329.7 L-99.4 321.5 L-114.4 307.2 L-120.8 288.1 L-119.0 266.5 L-111.7 245.3 L-103.1 226.2 L-96.8 210.0 L-94.4 196.0 L-95.6 183.0 L-98.3 170.0 L-100.2 156.7 L-100.1 143.2 L-98.1 129.7 L-95.5 116.0 L-93.4 101.6 L-92.0 85.9 L-90.1 69.1 L-85.4 52.2 L-76.3 36.9 L-62.3 24.8 L-44.3 16.5 L-24.5 11.3 L-4.9 7.2 L13.6 2.0 L31.2 -5.6 L49.2 -14.9 L68.8 -23.6 L90.0 -28.7 L111.6 -27.5 L131.7 -19.3 L148.8 -5.5 L162.3 11.1 L173.2 27.3 L183.2 40.9 L193.9 51.3 L206.0 59.4 L219.3 66.5 L232.8 74.1 L246.0 82.6 L259.3 91.8 L273.8 101.4 L290.6 111.6 L309.4 123.0 L328.3 136.4 L343.9 152.2Z%22/%3E%3Cpath d=%22M381.1 170.0 L379.0 190.2 L366.8 209.1 L347.6 225.2 L325.9 238.7 L306.3 250.7 L291.1 262.9 L279.9 276.4 L270.3 291.0 L259.3 305.4 L244.6 317.4 L226.2 325.6 L205.3 329.8 L184.1 331.4 L164.0 332.6 L145.3 335.1 L127.3 339.4 L109.1 344.8 L90.0 349.6 L70.1 352.2 L49.8 352.6 L29.2 351.5 L7.8 350.6 L-15.4 350.9 L-41.3 351.9 L-69.2 351.8 L-96.7 348.0 L-120.2 338.2 L-136.0 321.7 L-142.2 300.1 L-139.4 276.0 L-131.0 252.4 L-121.4 231.6 L-114.7 213.9 L-112.9 198.6 L-115.2 184.4 L-119.2 170.0 L-122.3 155.1 L-122.7 140.0 L-120.8 124.8 L-117.8 109.5 L-115.2 93.4 L-113.2 76.2 L-110.4 57.7 L-104.8 39.2 L-94.5 22.4 L-78.8 9.0 L-58.9 -0.2 L-37.1 -6.1 L-15.5 -11.0 L4.9 -17.1 L24.5 -25.6 L44.6 -36.0 L66.4 -45.5 L90.0 -50.7 L113.9 -48.8 L136.1 -39.1 L154.7 -23.2 L169.4 -4.4 L181.1 13.6 L192.1 28.5 L204.2 39.6 L218.1 47.9 L233.6 55.1 L249.4 63.0 L265.0 72.0 L280.5 82.0 L297.1 92.8 L315.7 104.3 L336.2 117.2 L356.4 132.4 L372.7 150.2Z%22/%3E%3Cpath d=%22M409.5 170.0 L406.3 192.1 L392.3 212.6 L370.9 230.2 L347.3 244.9 L326.2 258.1 L310.0 271.6 L298.3 286.7 L288.2 303.0 L276.2 319.0 L260.2 332.3 L239.8 341.2 L216.7 345.6 L193.2 347.1 L171.0 348.0 L150.5 350.6 L130.9 355.4 L111.0 361.7 L90.0 367.4 L68.0 371.0 L45.5 372.0 L22.5 371.4 L-1.3 370.7 L-27.2 371.0 L-55.7 371.9 L-86.1 371.2 L-115.8 366.2 L-140.8 354.7 L-157.3 336.0 L-163.1 311.8 L-159.3 285.1 L-149.6 259.4 L-139.1 236.7 L-132.3 217.7 L-131.2 201.2 L-134.8 185.7 L-140.4 170.0 L-144.7 153.6 L-145.8 136.7 L-143.9 119.9 L-140.5 102.9 L-137.2 85.3 L-134.3 66.4 L-130.8 46.3 L-124.2 26.2 L-112.6 7.9 L-95.3 -6.7 L-73.6 -16.9 L-49.8 -23.7 L-26.2 -29.3 L-3.9 -36.3 L17.7 -45.9 L39.9 -57.2 L64.0 -67.4 L90.0 -72.5 L116.2 -69.8 L140.4 -58.5 L160.5 -40.4 L176.2 -19.5 L188.9 0.3 L200.9 16.4 L214.3 27.9 L230.2 36.3 L248.0 43.6 L266.5 51.6 L284.5 61.0 L302.3 71.9 L320.9 83.9 L341.3 96.8 L363.3 111.4 L384.6 128.4 L401.5 148.2Z%22/%3E%3Cpath d=%22M437.7 170.0 L433.2 194.0 L417.4 216.2 L393.9 235.1 L368.4 251.1 L345.9 265.4 L328.9 280.3 L316.7 297.0 L306.1 315.1 L293.3 332.6 L275.8 347.1 L253.4 356.7 L228.0 361.2 L202.2 362.5 L177.9 363.3 L155.6 365.9 L134.4 371.3 L112.8 378.5 L90.0 385.4 L65.9 390.0 L41.1 391.9 L15.7 391.8 L-10.7 391.3 L-39.1 391.6 L-70.3 392.0 L-103.1 390.6 L-134.9 384.4 L-161.2 371.0 L-178.0 349.9 L-183.4 323.1 L-178.5 294.0 L-167.6 266.1 L-156.4 241.7 L-149.6 221.4 L-149.4 203.8 L-154.6 187.1 L-161.9 170.0 L-167.5 152.0 L-169.3 133.4 L-167.4 114.8 L-163.4 96.2 L-159.3 77.0 L-155.6 56.6 L-151.1 35.0 L-143.5 13.3 L-130.6 -6.5 L-111.8 -22.4 L-88.3 -33.7 L-62.5 -41.4 L-37.0 -47.8 L-12.7 -55.7 L10.8 -66.3 L35.2 -78.6 L61.6 -89.2 L90.0 -94.3 L118.5 -90.5 L144.5 -77.4 L166.1 -57.2 L182.9 -34.1 L196.4 -12.5 L209.4 4.5 L224.4 16.4 L242.4 24.7 L262.7 31.8 L283.9 39.8 L304.6 49.8 L324.7 61.6 L345.3 74.8 L367.4 89.2 L390.7 105.5 L412.9 124.4 L430.0 146.2Z%22/%3E%3Cpath d=%22M465.4 170.0 L459.7 195.9 L442.0 219.6 L416.5 240.0 L389.2 257.1 L365.4 272.7 L347.7 289.0 L335.2 307.3 L324.1 327.2 L310.4 346.3 L291.4 362.0 L267.0 372.2 L239.2 376.8 L211.1 377.8 L184.8 378.3 L160.7 381.1 L137.9 387.2 L114.6 395.4 L90.0 403.5 L63.8 409.4 L36.6 412.2 L8.7 412.7 L-20.3 412.4 L-51.3 412.5 L-85.0 412.5 L-120.2 410.1 L-153.8 402.4 L-181.3 387.0 L-198.4 363.6 L-203.1 334.2 L-197.1 302.6 L-185.1 272.6 L-173.3 246.7 L-166.8 225.0 L-167.7 206.4 L-174.7 188.5 L-183.7 170.0 L-190.8 150.3 L-193.3 130.0 L-191.3 109.7 L-186.6 89.5 L-181.5 68.7 L-176.8 46.8 L-171.3 23.6 L-162.7 0.4 L-148.6 -20.9 L-128.3 -38.1 L-103.0 -50.5 L-75.4 -59.2 L-47.9 -66.5 L-21.6 -75.4 L4.0 -86.9 L30.5 -100.0 L59.3 -111.0 L90.0 -115.8 L120.7 -110.9 L148.6 -96.0 L171.6 -73.5 L189.3 -48.3 L203.7 -25.1 L217.9 -7.2 L234.5 4.9 L254.7 13.0 L277.8 19.8 L301.8 27.8 L325.3 38.2 L347.8 50.9 L370.3 65.4 L393.8 81.5 L418.3 99.6 L441.2 120.5 L458.4 144.2Z%22/%3E%3Cpath d=%22M492.8 170.0 L485.7 197.7 L466.2 223.1 L438.8 244.8 L409.8 263.1 L384.9 280.0 L366.6 297.8 L353.7 317.7 L342.2 339.3 L327.6 360.1 L307.0 376.9 L280.4 387.6 L250.3 392.1 L219.9 392.8 L191.5 393.2 L165.7 396.2 L141.3 402.9 L116.5 412.4 L90.0 422.0 L61.7 429.2 L32.0 433.0 L1.6 434.1 L-30.1 433.9 L-63.7 433.7 L-99.8 433.0 L-137.2 429.6 L-172.5 420.3 L-201.0 402.8 L-218.2 376.9 L-222.3 344.9 L-215.1 310.9 L-202.1 279.0 L-189.8 251.5 L-183.7 228.7 L-186.1 208.9 L-195.0 189.9 L-206.0 170.0 L-214.5 148.7 L-217.6 126.6 L-215.4 104.5 L-210.0 82.6 L-203.8 60.4 L-198.0 37.0 L-191.5 12.3 L-181.8 -12.5 L-166.5 -35.2 L-144.8 -53.8 L-117.8 -67.5 L-88.3 -77.1 L-58.9 -85.4 L-30.7 -95.2 L-3.0 -107.6 L25.8 -121.4 L56.9 -132.8 L90.0 -137.0 L122.9 -130.9 L152.6 -114.0 L176.8 -89.3 L195.5 -62.0 L210.8 -37.3 L226.2 -18.7 L244.5 -6.6 L267.2 1.1 L293.1 7.5 L320.2 15.5 L346.5 26.3 L371.4 40.0 L395.8 55.9 L420.7 73.7 L446.0 93.7 L469.4 116.5 L486.5 142.2Z%22/%3E%3Cpath d=%22M519.7 170.0 L511.2 199.5 L489.9 226.4 L460.8 249.5 L430.3 269.1 L404.4 287.3 L385.6 306.5 L372.4 328.2 L360.4 351.5 L344.8 373.8 L322.5 391.7 L293.8 402.8 L261.3 407.3 L228.5 407.7 L198.2 407.8 L170.7 411.1 L144.8 418.7 L118.4 429.5 L90.0 440.7 L59.4 449.4 L27.3 454.3 L-5.8 455.9 L-40.1 455.9 L-76.3 455.3 L-114.8 453.7 L-154.2 449.0 L-191.0 437.9 L-220.2 418.2 L-237.4 389.8 L-240.8 355.3 L-232.5 319.0 L-218.5 285.1 L-206.0 256.2 L-200.7 232.3 L-204.6 211.6 L-215.6 191.4 L-228.7 170.0 L-238.7 147.0 L-242.4 123.1 L-239.9 99.3 L-233.5 75.8 L-226.1 52.1 L-219.1 27.2 L-211.5 1.1 L-200.8 -25.2 L-184.4 -49.5 L-161.3 -69.6 L-132.7 -84.5 L-101.4 -95.2 L-70.0 -104.5 L-39.8 -115.2 L-10.0 -128.5 L21.0 -142.9 L54.5 -154.3 L90.0 -158.0 L125.0 -150.5 L156.5 -131.5 L182.0 -104.6 L201.6 -75.2 L217.8 -49.2 L234.4 -30.0 L254.7 -18.1 L279.9 -11.1 L308.9 -5.2 L339.2 2.7 L368.4 14.1 L395.6 28.8 L421.7 46.3 L447.8 65.8 L473.8 87.7 L497.4 112.5 L514.2 140.3Z%22/%3E%3Cpath d=%22M546.1 170.0 L536.3 201.2 L513.3 229.7 L482.5 254.1 L450.7 275.0 L423.9 294.6 L404.7 315.3 L391.1 338.7 L378.6 363.7 L361.9 387.6 L338.0 406.4 L307.0 418.0 L272.1 422.3 L237.1 422.3 L204.8 422.2 L175.7 425.9 L148.3 434.5 L120.3 446.9 L90.0 459.8 L57.2 470.1 L22.5 476.2 L-13.3 478.4 L-50.2 478.2 L-89.0 477.0 L-129.7 474.5 L-171.1 468.3 L-209.2 455.3 L-239.1 433.3 L-256.1 402.3 L-258.7 365.3 L-249.4 326.8 L-234.6 291.1 L-222.0 260.8 L-217.6 235.9 L-223.3 214.2 L-236.6 192.9 L-251.9 170.0 L-263.3 145.3 L-267.6 119.6 L-264.6 94.0 L-257.2 68.9 L-248.4 43.7 L-240.2 17.5 L-231.5 -10.1 L-219.8 -38.0 L-202.3 -63.9 L-177.9 -85.4 L-147.8 -101.7 L-114.7 -113.6 L-81.3 -123.9 L-49.0 -135.5 L-17.0 -149.5 L16.3 -164.3 L52.2 -175.7 L90.0 -178.6 L127.1 -169.5 L160.2 -148.5 L186.9 -119.3 L207.4 -88.1 L224.6 -60.9 L242.5 -41.4 L264.9 -29.8 L292.9 -23.5 L325.2 -18.2 L358.8 -10.4 L390.9 1.5 L420.4 17.4 L448.1 36.4 L475.1 57.9 L501.6 81.8 L525.2 108.6 L541.6 138.4Z%22/%3E%3Cpath d=%22M357.5 560.0 L357.3 561.9 L356.8 563.8 L355.7 565.5 L354.2 567.1 L352.7 568.5 L351.2 569.8 L350.0 571.2 L348.8 572.6 L347.4 573.9 L345.8 575.1 L343.9 575.8 L341.7 576.2 L339.5 576.4 L337.6 576.6 L335.8 577.2 L334.1 578.4 L332.2 580.1 L330.0 582.0 L327.4 583.5 L324.6 584.4 L321.8 584.4 L319.3 583.5 L317.2 582.0 L315.4 580.3 L313.9 578.4 L312.5 576.7 L311.4 574.9 L310.5 573.1 L310.0 571.2 L309.9 569.3 L309.9 567.5 L309.7 565.9 L309.1 564.5 L307.9 563.1 L306.4 561.7 L304.9 560.0 L303.8 558.2 L303.5 556.3 L304.1 554.4 L305.3 552.8 L306.7 551.3 L308.0 549.8 L308.9 548.2 L309.5 546.3 L310.2 544.2 L311.3 542.1 L312.8 540.4 L315.0 539.2 L317.5 538.6 L320.2 538.5 L322.8 538.6 L325.4 538.9 L327.7 539.3 L330.0 539.9 L332.1 540.7 L334.0 541.8 L335.7 543.1 L337.1 544.3 L338.6 545.2 L340.4 545.6 L342.6 545.6 L345.4 545.3 L348.6 545.1 L351.7 545.4 L354.3 546.4 L356.1 547.9 L357.1 549.9 L357.4 552.0 L357.4 554.1 L357.3 556.1 L357.4 558.1Z%22/%3E%3Cpath d=%22M382.6 560.0 L382.4 563.7 L381.4 567.2 L379.4 570.6 L376.7 573.6 L373.7 576.3 L370.8 578.8 L368.3 581.4 L365.9 584.1 L363.3 586.7 L360.2 588.8 L356.5 590.3 L352.4 591.0 L348.3 591.4 L344.6 592.0 L341.2 593.4 L337.9 595.9 L334.3 599.2 L330.0 602.8 L325.0 605.7 L319.6 607.2 L314.2 607.0 L309.4 605.2 L305.4 602.2 L302.1 598.7 L299.3 595.1 L296.8 591.6 L294.7 588.3 L293.0 584.9 L291.9 581.3 L291.5 577.8 L291.3 574.4 L290.8 571.4 L289.5 568.7 L287.2 566.0 L284.3 563.2 L281.4 560.0 L279.4 556.5 L279.0 552.8 L280.2 549.3 L282.5 546.2 L285.2 543.3 L287.6 540.4 L289.3 537.2 L290.5 533.5 L291.8 529.4 L293.8 525.5 L296.9 522.1 L301.0 519.9 L306.0 518.8 L311.2 518.7 L316.3 519.1 L321.2 519.9 L325.7 520.7 L330.0 521.8 L334.0 523.3 L337.6 525.3 L340.8 527.7 L343.7 529.8 L346.7 531.4 L350.1 532.1 L354.6 531.9 L360.1 531.3 L366.2 531.0 L372.2 531.7 L377.1 533.6 L380.4 536.7 L382.1 540.6 L382.5 544.7 L382.3 548.8 L382.2 552.6 L382.4 556.3Z%22/%3E%3Cpath d=%22M407.5 560.0 L407.4 565.4 L406.0 570.7 L403.1 575.7 L399.1 580.1 L394.6 584.1 L390.3 587.9 L386.5 591.7 L382.9 595.5 L379.0 599.2 L374.4 602.4 L369.0 604.6 L363.0 605.8 L357.1 606.5 L351.7 607.6 L346.7 609.9 L341.8 613.7 L336.4 618.7 L330.0 624.0 L322.5 628.3 L314.5 630.4 L306.6 629.8 L299.6 626.8 L293.8 622.1 L289.1 616.7 L285.1 611.3 L281.5 606.2 L278.3 601.3 L275.8 596.4 L274.1 591.3 L273.2 586.3 L272.6 581.4 L271.7 577.0 L269.6 572.9 L266.2 569.0 L261.9 564.8 L257.7 560.0 L255.0 554.7 L254.5 549.3 L256.3 544.2 L259.8 539.6 L263.7 535.3 L267.2 531.0 L269.6 526.2 L271.3 520.6 L273.2 514.5 L276.1 508.6 L280.7 503.7 L287.0 500.4 L294.4 499.0 L302.3 499.0 L309.9 499.9 L317.0 501.2 L323.7 502.6 L330.0 504.2 L335.9 506.4 L341.2 509.2 L346.0 512.4 L350.3 515.3 L354.8 517.4 L360.2 518.2 L366.9 517.8 L375.2 516.9 L384.2 516.6 L393.0 517.7 L400.1 520.7 L404.8 525.4 L407.0 531.3 L407.4 537.5 L407.0 543.5 L406.8 549.2 L407.1 554.6Z%22/%3E%3Cpath d=%22M432.2 560.0 L432.2 567.2 L430.6 574.2 L426.9 580.8 L421.6 586.7 L415.6 591.9 L409.8 596.9 L404.6 601.8 L399.7 606.8 L394.5 611.6 L388.5 615.8 L381.4 618.7 L373.6 620.4 L365.9 621.6 L358.8 623.4 L352.3 626.6 L345.9 631.9 L338.6 638.8 L330.0 645.8 L320.0 651.3 L309.3 653.8 L298.9 652.7 L289.8 648.3 L282.3 641.8 L276.3 634.4 L271.2 627.2 L266.6 620.4 L262.4 614.1 L258.9 607.7 L256.4 601.3 L254.9 594.7 L253.8 588.4 L252.3 582.6 L249.5 577.3 L244.9 572.0 L239.3 566.4 L233.9 560.0 L230.4 553.0 L229.9 545.9 L232.4 539.1 L237.1 532.9 L242.3 527.3 L246.7 521.5 L249.7 515.0 L251.9 507.6 L254.3 499.5 L258.3 491.6 L264.5 485.1 L273.0 481.0 L282.9 479.3 L293.4 479.6 L303.6 481.1 L313.0 483.0 L321.8 485.0 L330.0 487.1 L337.7 489.9 L344.7 493.3 L351.1 497.1 L357.0 500.7 L363.1 503.1 L370.5 503.9 L379.6 503.3 L390.6 502.2 L402.6 501.9 L414.1 503.6 L423.3 507.7 L429.2 514.2 L431.8 522.0 L432.1 530.3 L431.4 538.3 L431.1 545.7 L431.5 552.9Z%22/%3E%3Cpath d=%22M456.8 560.0 L457.0 568.9 L455.2 577.7 L450.7 585.9 L444.1 593.2 L436.6 599.8 L429.2 605.8 L422.5 611.8 L416.3 617.9 L409.8 623.9 L402.3 629.0 L393.6 632.7 L384.2 635.1 L374.8 636.9 L366.1 639.4 L358.1 643.8 L350.0 650.6 L340.9 659.3 L330.0 668.0 L317.5 674.7 L304.1 677.4 L291.3 675.6 L280.1 669.7 L271.0 661.2 L263.8 651.8 L257.7 642.6 L252.1 634.3 L246.8 626.5 L242.2 618.9 L238.8 611.1 L236.6 603.2 L234.9 595.5 L232.7 588.3 L229.0 581.7 L223.3 575.1 L216.4 568.0 L209.9 560.0 L205.8 551.3 L205.4 542.4 L208.6 534.0 L214.4 526.3 L220.8 519.3 L226.1 512.0 L229.7 503.8 L232.3 494.4 L235.3 484.2 L240.2 474.4 L248.1 466.5 L258.9 461.4 L271.5 459.6 L284.7 460.4 L297.4 462.6 L309.1 465.2 L319.9 467.8 L330.0 470.5 L339.4 473.7 L348.2 477.6 L356.1 481.9 L363.7 485.9 L371.6 488.6 L381.0 489.3 L392.7 488.4 L406.5 487.1 L421.4 486.9 L435.4 489.2 L446.6 494.7 L453.6 502.9 L456.5 512.8 L456.5 523.2 L455.5 533.1 L455.0 542.4 L455.7 551.2Z%22/%3E%3Cpath d=%22M481.3 560.0 L481.8 570.6 L479.8 581.1 L474.6 591.0 L466.7 599.8 L457.5 607.6 L448.4 614.7 L440.2 621.7 L432.7 628.9 L424.9 635.9 L416.0 642.0 L405.8 646.6 L394.8 649.7 L383.8 652.3 L373.5 655.7 L363.9 661.3 L354.2 669.8 L343.2 680.3 L330.0 690.7 L314.9 698.3 L298.9 701.2 L283.6 698.4 L270.5 690.9 L259.9 680.2 L251.6 668.7 L244.5 657.7 L237.9 647.8 L231.6 638.7 L225.8 629.9 L221.3 620.9 L218.2 611.7 L215.8 602.6 L212.9 594.1 L208.2 586.1 L201.4 578.1 L193.3 569.6 L185.8 560.0 L181.2 549.6 L180.9 539.0 L184.9 528.9 L191.7 519.7 L199.2 511.2 L205.4 502.4 L209.5 492.5 L212.5 481.1 L216.0 468.8 L222.0 457.1 L231.7 447.7 L244.8 441.9 L260.1 440.1 L276.1 441.4 L291.3 444.5 L305.3 448.0 L318.1 451.2 L330.0 454.3 L341.2 457.8 L351.6 462.0 L361.3 466.7 L370.5 470.9 L380.3 473.6 L391.9 474.2 L406.1 473.1 L422.7 471.6 L440.5 471.6 L457.0 474.7 L470.0 481.6 L477.9 491.7 L480.9 503.7 L480.6 516.1 L479.3 528.0 L478.7 539.0 L479.7 549.5Z%22/%3E%3Cpath d=%22M505.7 560.0 L506.6 572.4 L504.5 584.6 L498.5 596.1 L489.2 606.4 L478.3 615.3 L467.5 623.5 L457.7 631.5 L448.8 639.7 L439.7 647.8 L429.6 654.9 L417.9 660.5 L405.4 664.4 L392.8 667.8 L381.1 672.3 L370.0 679.3 L358.6 689.5 L345.5 701.8 L330.0 713.7 L312.3 722.2 L293.6 725.0 L276.0 721.2 L261.0 711.7 L249.0 698.9 L239.7 685.1 L231.7 672.3 L224.1 660.9 L216.6 650.7 L209.6 640.8 L203.9 630.7 L199.7 620.2 L196.4 609.8 L192.7 600.0 L187.1 590.6 L179.3 581.3 L170.1 571.2 L161.7 560.0 L156.6 547.9 L156.4 535.5 L161.2 523.8 L169.1 513.1 L177.6 503.1 L184.5 492.8 L189.1 481.1 L192.4 467.6 L196.5 453.2 L203.7 439.6 L215.2 428.8 L230.8 422.5 L248.9 420.8 L267.6 422.9 L285.4 426.9 L301.6 431.2 L316.3 435.1 L330.0 438.5 L342.9 442.1 L355.0 446.5 L366.4 451.3 L377.5 455.6 L389.3 458.3 L403.1 458.8 L419.8 457.4 L439.3 455.8 L459.9 456.1 L478.8 460.1 L493.4 468.5 L502.1 480.5 L505.2 494.7 L504.5 509.2 L502.7 523.0 L502.2 535.7 L503.5 547.9Z%22/%3E%3Cpath d=%22M530.0 560.0 L531.5 574.1 L529.3 588.1 L522.4 601.2 L511.7 612.9 L499.0 623.0 L486.3 632.2 L474.9 641.2 L464.6 650.4 L454.4 659.5 L443.0 667.7 L430.0 674.3 L416.0 679.2 L402.1 683.6 L388.8 689.3 L376.2 697.8 L363.0 709.8 L347.9 723.8 L330.0 737.1 L309.6 746.3 L288.4 748.8 L268.5 743.7 L251.6 732.3 L238.4 717.1 L228.1 701.2 L219.3 686.5 L210.7 673.8 L201.9 662.5 L193.5 651.6 L186.4 640.4 L181.0 628.8 L176.8 617.2 L172.2 605.9 L165.8 595.2 L156.9 584.4 L146.7 572.8 L137.5 560.0 L132.0 546.1 L132.0 532.1 L137.5 518.7 L146.4 506.5 L155.8 495.0 L163.4 483.1 L168.4 469.5 L172.0 454.0 L176.8 437.4 L185.2 421.9 L198.6 409.9 L216.8 403.1 L237.8 401.8 L259.3 404.6 L279.7 409.7 L298.0 415.0 L314.6 419.4 L330.0 423.1 L344.6 426.7 L358.4 431.0 L371.6 435.8 L384.6 440.0 L398.4 442.6 L414.6 442.8 L433.9 441.3 L456.2 439.7 L479.5 440.4 L500.7 445.4 L516.8 455.3 L526.2 469.4 L529.1 485.7 L528.0 502.3 L525.9 518.0 L525.4 532.4 L527.2 546.2Z%22/%3E%3Cpath d=%22M554.4 560.0 L556.4 575.8 L554.1 591.6 L546.4 606.4 L534.1 619.4 L519.5 630.7 L505.0 640.8 L491.9 650.7 L480.2 660.9 L468.8 671.0 L456.3 680.4 L442.1 688.1 L426.8 694.2 L411.4 699.7 L396.7 706.7 L382.5 716.8 L367.6 730.5 L350.4 746.3 L330.0 760.9 L307.0 770.6 L283.1 772.6 L261.0 766.1 L242.4 752.5 L228.0 734.9 L216.9 716.7 L207.2 700.3 L197.5 686.3 L187.4 674.1 L177.4 662.4 L168.8 650.3 L162.2 637.5 L156.9 624.6 L151.5 612.0 L144.2 599.8 L134.4 587.6 L123.2 574.5 L113.3 560.0 L107.5 544.4 L107.7 528.6 L113.8 513.7 L123.6 499.9 L133.9 486.9 L142.1 473.2 L147.5 457.8 L151.4 440.1 L156.8 421.5 L166.6 404.2 L182.1 391.0 L202.9 383.9 L226.8 383.0 L251.2 386.8 L274.1 393.0 L294.6 399.2 L313.0 404.2 L330.0 408.0 L346.2 411.5 L361.9 415.5 L376.9 420.0 L391.8 424.1 L407.9 426.4 L426.4 426.5 L448.4 424.8 L473.4 423.3 L499.3 424.6 L522.7 430.7 L540.2 442.3 L550.0 458.4 L552.8 476.9 L551.3 495.6 L548.9 513.1 L548.5 529.2 L550.9 544.5Z%22/%3E%3Cpath d=%22M578.8 560.0 L581.4 577.6 L579.0 595.1 L570.3 611.5 L556.5 625.9 L539.9 638.3 L523.4 649.3 L508.6 660.0 L495.6 671.1 L483.0 682.4 L469.5 693.0 L454.2 701.9 L437.7 709.3 L421.0 716.1 L404.9 724.6 L389.0 736.3 L372.3 751.7 L352.9 769.1 L330.0 784.9 L304.3 795.0 L277.9 796.3 L253.6 788.1 L233.4 772.2 L217.9 752.2 L206.0 731.9 L195.4 713.8 L184.6 698.6 L173.0 685.6 L161.4 673.2 L151.2 660.2 L143.1 646.3 L136.7 632.1 L130.4 618.1 L122.3 604.5 L111.7 590.8 L99.8 576.1 L89.1 560.0 L83.0 542.7 L83.4 525.2 L90.1 508.6 L100.7 493.2 L111.8 478.6 L120.5 463.3 L126.2 445.9 L130.6 426.1 L136.7 405.4 L147.9 386.4 L165.6 372.2 L189.2 364.8 L216.1 364.5 L243.3 369.5 L268.7 376.9 L291.2 384.0 L311.3 389.4 L330.0 393.1 L347.9 396.3 L365.3 399.8 L382.3 403.9 L399.3 407.7 L417.5 409.8 L438.5 409.6 L463.1 407.9 L490.9 406.6 L519.3 408.6 L544.6 415.9 L563.4 429.3 L573.7 447.5 L576.2 468.1 L574.2 488.9 L571.6 508.2 L571.4 525.9 L574.4 542.9Z%22/%3E%3Cpath d=%22M603.3 560.0 L606.4 579.3 L603.9 598.6 L594.3 616.6 L578.7 632.4 L560.0 645.8 L541.4 657.7 L525.0 669.2 L510.6 681.3 L497.1 693.7 L482.6 705.5 L466.4 715.9 L448.8 724.6 L430.8 732.9 L413.2 742.9 L395.8 756.3 L377.1 773.5 L355.4 792.4 L330.0 809.1 L301.6 819.3 L272.7 819.8 L246.3 809.8 L224.6 791.6 L208.1 769.1 L195.3 746.6 L183.9 726.9 L171.9 710.7 L158.7 697.0 L145.4 683.9 L133.4 670.1 L123.8 655.2 L116.3 639.7 L109.1 624.3 L100.3 609.2 L89.0 594.0 L76.3 577.8 L65.0 560.0 L58.6 541.0 L59.2 521.8 L66.4 503.5 L77.8 486.6 L89.5 470.3 L98.7 453.2 L104.7 433.8 L109.4 411.9 L116.5 389.2 L129.2 368.5 L149.2 353.4 L175.6 346.0 L205.5 346.5 L235.7 352.6 L263.4 361.3 L288.0 369.3 L309.8 375.0 L330.0 378.5 L349.6 381.1 L368.8 384.0 L387.8 387.5 L407.0 390.8 L427.5 392.7 L451.0 392.4 L478.2 390.7 L508.6 389.7 L539.4 392.5 L566.6 401.2 L586.4 416.3 L597.0 436.7 L599.4 459.5 L596.9 482.3 L594.1 503.4 L594.2 522.7 L598.0 541.2Z%22/%3E%3Cpath d=%22M627.9 560.0 L631.5 581.1 L628.8 602.2 L618.1 621.8 L600.7 638.8 L579.8 653.2 L559.2 665.9 L541.0 678.2 L525.5 691.2 L511.0 704.8 L495.8 718.1 L478.7 729.9 L460.1 740.3 L440.8 750.2 L421.8 761.8 L402.6 776.9 L381.9 795.7 L358.0 816.0 L330.0 833.6 L299.0 843.7 L267.6 843.0 L239.2 831.1 L216.1 810.4 L198.6 785.5 L185.0 760.9 L172.7 739.7 L159.4 722.6 L144.6 708.4 L129.2 694.8 L115.4 680.2 L104.2 664.3 L95.5 647.5 L87.5 630.6 L78.1 614.0 L66.1 597.2 L52.8 579.4 L41.0 560.0 L34.3 539.3 L35.0 518.4 L42.6 498.4 L54.6 479.8 L66.9 461.9 L76.5 442.9 L82.8 421.5 L88.0 397.6 L96.0 372.8 L110.4 350.7 L132.9 334.8 L162.2 327.5 L195.2 328.8 L228.2 336.3 L258.4 346.2 L284.8 355.0 L308.2 360.9 L330.0 364.1 L351.2 365.9 L372.3 367.9 L393.4 370.7 L414.8 373.5 L437.8 375.1 L463.7 374.7 L493.6 373.1 L526.5 372.7 L559.5 376.4 L588.5 386.5 L609.3 403.5 L620.2 426.0 L622.2 451.0 L619.4 475.7 L616.4 498.6 L617.0 519.5 L621.6 539.6Z%22/%3E%3Cpath d=%22M652.5 560.0 L656.7 582.9 L653.8 605.7 L641.9 626.9 L622.5 645.2 L599.4 660.5 L576.6 673.9 L556.8 687.0 L540.0 701.0 L524.8 715.9 L509.0 730.6 L491.2 744.2 L471.6 756.2 L451.1 767.8 L430.6 781.1 L409.7 798.0 L386.9 818.4 L360.6 839.9 L330.0 858.1 L296.3 867.9 L262.6 866.0 L232.2 852.0 L207.7 828.8 L189.3 801.3 L175.0 774.7 L161.8 752.2 L147.1 734.4 L130.4 719.7 L113.0 705.7 L97.1 690.5 L84.3 673.5 L74.5 655.3 L65.7 636.9 L55.7 618.8 L43.3 600.4 L29.4 581.0 L17.1 560.0 L10.1 537.6 L10.8 515.0 L18.8 493.3 L31.2 473.0 L44.0 453.3 L54.0 432.5 L60.6 409.1 L66.4 383.1 L75.5 356.4 L91.7 332.8 L116.7 316.3 L149.1 309.3 L185.2 311.6 L221.0 320.5 L253.5 331.6 L281.8 341.2 L306.7 347.2 L330.0 349.7 L352.9 350.6 L375.9 351.6 L399.2 353.5 L422.9 355.7 L448.3 357.0 L476.8 356.6 L509.1 355.3 L544.5 355.5 L579.7 360.2 L610.2 371.9 L632.0 390.9 L643.0 415.4 L644.8 442.6 L641.6 469.3 L638.7 493.8 L639.7 516.3 L645.3 537.9Z%22/%3E%3Cpath d=%22M677.3 560.0 L682.0 584.6 L678.7 609.2 L665.5 631.9 L644.1 651.5 L618.6 667.7 L593.7 681.8 L572.2 695.7 L554.4 710.6 L538.6 726.8 L522.2 743.3 L503.9 758.6 L483.4 772.5 L461.7 786.0 L439.7 801.1 L416.9 819.6 L392.0 841.4 L363.3 864.1 L330.0 882.6 L293.7 892.0 L257.6 888.6 L225.4 872.4 L199.6 846.6 L180.3 816.7 L165.3 788.2 L151.0 764.5 L134.8 746.1 L116.2 731.1 L96.6 716.7 L78.6 700.8 L64.2 682.8 L53.2 663.3 L43.7 643.4 L33.3 623.6 L20.4 603.7 L6.0 582.7 L-6.7 560.0 L-14.1 535.9 L-13.5 511.6 L-5.2 488.1 L7.6 466.1 L20.8 444.6 L31.1 421.9 L38.2 396.5 L44.6 368.4 L54.9 339.9 L73.1 315.1 L100.7 298.1 L136.2 291.5 L175.5 294.9 L214.1 305.2 L248.8 317.6 L278.8 327.8 L305.2 333.7 L330.0 335.4 L354.6 335.1 L379.6 334.9 L405.1 335.8 L431.3 337.4 L459.1 338.5 L490.1 338.2 L524.9 337.3 L562.6 338.2 L599.8 344.1 L631.9 357.4 L654.4 378.3 L665.5 405.0 L667.1 434.3 L663.6 462.9 L660.8 489.1 L662.4 513.1 L669.0 536.3Z%22/%3E%3Cpath d=%22M702.1 560.0 L707.3 586.4 L703.5 612.7 L688.9 636.9 L665.4 657.6 L637.5 674.7 L610.4 689.5 L587.3 704.1 L568.6 720.2 L552.3 737.8 L535.6 756.0 L516.7 773.4 L495.5 789.3 L472.6 804.7 L449.0 821.6 L424.3 841.7 L397.2 864.9 L365.9 888.4 L330.0 907.1 L291.1 915.8 L252.7 910.8 L218.7 892.3 L191.7 863.9 L171.6 831.7 L155.8 801.4 L140.4 776.6 L122.7 757.7 L101.9 742.5 L80.0 727.8 L59.9 711.3 L43.7 692.2 L31.7 671.3 L21.6 649.8 L10.8 628.4 L-2.4 606.9 L-17.2 584.3 L-30.5 560.0 L-38.2 534.2 L-37.7 508.1 L-29.4 483.0 L-16.3 459.2 L-2.8 435.9 L7.9 411.2 L15.4 383.8 L22.6 353.6 L34.3 323.4 L54.6 297.4 L85.0 280.1 L123.6 274.0 L166.0 278.7 L207.4 290.4 L244.3 304.0 L276.0 314.8 L303.8 320.3 L330.0 321.1 L356.3 319.4 L383.4 317.7 L411.2 317.6 L439.8 318.6 L470.2 319.5 L503.7 319.4 L540.9 319.0 L580.8 320.9 L619.9 328.1 L653.3 343.0 L676.5 365.9 L687.8 394.7 L689.1 426.0 L685.5 456.5 L682.8 484.4 L685.2 509.9 L692.8 534.6Z%22/%3E%3Cpath d=%22M727.1 560.0 L732.7 588.2 L728.3 616.2 L712.1 641.9 L686.3 663.7 L656.0 681.6 L626.8 697.1 L602.2 712.5 L582.6 729.6 L566.0 748.8 L549.1 768.9 L529.9 788.4 L507.9 806.5 L483.8 823.9 L458.6 842.6 L431.9 864.3 L402.4 888.7 L368.6 912.9 L330.0 931.6 L288.5 939.3 L247.9 932.5 L212.2 911.6 L184.1 880.7 L163.2 846.2 L146.5 814.2 L130.0 788.5 L110.5 769.3 L87.5 754.0 L63.2 739.1 L40.9 722.0 L23.0 701.8 L9.9 679.4 L-0.7 656.3 L-11.7 633.2 L-25.2 610.1 L-40.3 585.9 L-54.1 560.0 L-62.3 532.5 L-62.1 504.7 L-53.8 477.7 L-40.6 452.1 L-26.8 426.9 L-15.7 400.3 L-7.7 370.8 L0.4 338.8 L13.6 306.9 L36.2 279.9 L69.5 262.4 L111.4 257.1 L156.9 263.0 L200.9 276.3 L239.9 291.0 L273.2 302.1 L302.3 307.1 L330.0 306.7 L358.1 303.3 L387.3 300.2 L417.5 298.8 L448.6 299.2 L481.6 300.0 L517.5 300.2 L557.0 300.6 L599.0 303.5 L639.9 312.1 L674.5 328.8 L698.3 353.7 L709.8 384.6 L710.9 417.9 L707.2 450.2 L704.9 479.6 L708.1 506.7 L716.8 532.9Z%22/%3E%3Cpath d=%22M752.1 560.0 L758.0 590.0 L752.9 619.7 L735.1 646.8 L706.9 669.7 L674.1 688.4 L642.7 704.4 L616.8 720.6 L596.6 738.9 L579.8 759.8 L562.9 782.0 L543.4 803.8 L520.6 824.1 L495.3 843.6 L468.4 864.2 L439.6 887.3 L407.7 912.7 L371.3 937.4 L330.0 955.8 L286.0 962.4 L243.2 953.8 L205.9 930.4 L176.7 897.0 L155.0 860.3 L137.4 826.8 L119.6 800.3 L98.3 780.9 L73.0 765.6 L46.2 750.5 L21.5 732.8 L2.0 711.5 L-12.1 687.6 L-23.0 662.8 L-34.2 638.1 L-47.8 613.3 L-63.3 587.5 L-77.6 560.0 L-86.4 530.9 L-86.6 501.2 L-78.5 472.4 L-65.2 444.9 L-51.1 417.8 L-39.7 389.2 L-31.0 357.8 L-21.8 323.8 L-6.9 290.5 L18.1 262.6 L54.4 245.1 L99.5 240.6 L148.1 247.9 L194.7 262.6 L235.7 278.4 L270.4 289.7 L300.9 294.0 L330.0 292.1 L359.9 286.9 L391.3 282.1 L423.9 279.6 L457.7 279.3 L493.1 280.1 L531.4 280.9 L573.2 282.1 L617.2 286.2 L659.7 296.3 L695.4 314.7 L719.9 341.6 L731.5 374.6 L732.6 409.8 L728.9 443.8 L727.0 474.9 L731.0 503.4 L740.9 531.2Z%22/%3E%3Cpath d=%22M777.2 560.0 L783.3 591.7 L777.4 623.1 L757.7 651.7 L727.0 675.6 L691.7 694.9 L658.3 711.7 L631.1 728.7 L610.4 748.3 L593.7 770.9 L576.9 795.4 L557.2 819.6 L533.8 842.3 L507.2 864.0 L478.4 886.3 L447.5 910.7 L413.1 937.0 L374.0 961.9 L330.0 979.8 L283.5 985.1 L238.6 974.5 L199.8 948.7 L169.5 912.7 L147.0 874.0 L128.5 839.2 L109.4 812.1 L86.0 792.6 L58.3 777.4 L28.8 762.2 L1.9 743.8 L-19.2 721.3 L-34.2 695.9 L-45.4 669.3 L-56.6 642.9 L-70.3 616.5 L-86.2 589.1 L-101.1 560.0 L-110.5 529.2 L-111.3 497.7 L-103.5 467.1 L-90.2 437.6 L-75.9 408.6 L-64.1 378.0 L-54.6 344.5 L-44.2 308.8 L-27.4 274.1 L0.2 245.5 L39.6 228.2 L88.0 224.6 L139.6 233.4 L188.7 249.5 L231.6 266.2 L267.7 277.5 L299.5 280.9 L330.0 277.2 L361.7 270.1 L395.4 263.5 L430.6 259.7 L467.0 258.9 L504.9 259.9 L545.6 261.3 L589.5 263.5 L635.3 268.9 L679.3 280.6 L716.1 300.8 L741.2 329.7 L752.9 364.7 L754.0 401.8 L750.5 437.6 L749.1 470.2 L754.1 500.2 L765.1 529.5Z%22/%3E%3Cpath d=%22M385.9 60.0 L384.3 61.7 L382.3 63.2 L380.5 64.4 L379.3 65.6 L378.8 67.0 L378.9 68.7 L379.2 70.8 L379.3 73.0 L378.9 75.1 L377.9 77.1 L376.5 78.8 L374.7 80.3 L372.6 81.6 L370.4 82.8 L367.9 83.6 L365.3 83.9 L362.6 83.6 L360.0 82.6 L357.7 81.0 L355.7 79.4 L354.0 77.9 L352.3 76.9 L350.4 76.4 L348.3 76.2 L346.0 76.0 L343.9 75.4 L342.1 74.3 L340.8 72.9 L340.0 71.2 L339.4 69.5 L338.6 68.0 L337.5 66.6 L336.0 65.1 L334.4 63.6 L333.0 61.9 L332.1 60.0 L331.6 58.0 L331.7 56.0 L332.0 54.0 L332.4 52.0 L333.1 50.0 L334.1 48.0 L335.7 46.4 L338.0 45.2 L340.8 44.7 L343.9 44.7 L346.9 45.1 L349.5 45.5 L351.5 45.4 L353.1 44.8 L354.5 43.6 L356.0 42.0 L357.9 40.5 L360.0 39.5 L362.3 38.9 L364.7 38.8 L367.0 39.0 L369.4 39.4 L371.8 39.8 L374.2 40.3 L376.5 41.1 L378.6 42.3 L380.2 43.9 L381.3 45.7 L382.2 47.6 L382.9 49.4 L383.9 51.1 L385.0 52.7 L386.1 54.4 L386.8 56.2 L386.8 58.1Z%22/%3E%3Cpath d=%22M409.5 60.0 L406.3 63.2 L402.6 66.0 L399.2 68.4 L397.0 70.8 L396.3 73.5 L396.7 76.9 L397.4 80.9 L397.6 85.3 L396.9 89.5 L394.9 93.3 L392.0 96.5 L388.4 99.3 L384.3 101.7 L379.9 103.7 L375.1 105.1 L370.1 105.6 L364.9 104.9 L360.0 103.0 L355.6 100.1 L351.9 96.9 L348.5 94.3 L345.2 92.5 L341.6 91.6 L337.4 91.3 L333.0 90.8 L328.9 89.7 L325.5 87.6 L323.1 84.8 L321.6 81.5 L320.4 78.3 L318.9 75.3 L316.7 72.6 L313.8 69.9 L310.6 67.0 L307.8 63.7 L305.8 60.0 L305.0 56.2 L305.1 52.3 L305.8 48.4 L306.8 44.5 L308.3 40.7 L310.4 37.1 L313.6 34.0 L318.1 31.9 L323.6 30.9 L329.5 31.0 L335.2 31.7 L340.0 32.3 L343.7 32.1 L346.7 30.7 L349.3 28.1 L352.3 25.1 L355.9 22.2 L360.0 20.0 L364.5 19.0 L369.0 19.0 L373.6 19.5 L378.1 20.3 L382.6 21.2 L387.2 22.2 L391.7 23.8 L395.6 26.0 L398.8 29.0 L401.0 32.5 L402.7 36.1 L404.2 39.6 L405.9 42.9 L408.0 46.0 L410.0 49.3 L411.3 52.8 L411.2 56.4Z%22/%3E%3Cpath d=%22M432.6 60.0 L427.9 64.8 L422.4 68.8 L417.6 72.4 L414.7 75.9 L413.9 80.1 L414.7 85.3 L416.0 91.3 L416.4 97.9 L415.3 104.2 L412.3 109.9 L407.8 114.6 L402.2 118.5 L396.0 121.8 L389.3 124.5 L382.2 126.4 L374.8 127.0 L367.2 125.8 L360.0 122.9 L353.6 118.8 L348.0 114.3 L343.1 110.5 L338.1 108.0 L332.7 106.9 L326.5 106.4 L319.9 105.8 L313.8 104.1 L308.8 101.0 L305.4 96.7 L303.2 91.8 L301.5 87.0 L299.3 82.7 L295.9 78.7 L291.4 74.7 L286.5 70.4 L282.2 65.4 L279.2 60.0 L277.9 54.3 L278.1 48.5 L279.3 42.7 L281.1 37.0 L283.6 31.5 L287.0 26.3 L292.0 21.9 L298.7 18.8 L306.8 17.5 L315.5 17.6 L323.7 18.6 L330.6 19.3 L336.0 18.8 L340.2 16.4 L344.1 12.5 L348.5 7.7 L353.8 3.3 L360.0 0.2 L366.7 -1.2 L373.5 -1.1 L380.1 -0.1 L386.7 1.2 L393.4 2.6 L400.2 4.3 L406.7 6.6 L412.6 9.9 L417.3 14.2 L420.7 19.3 L423.2 24.6 L425.5 29.7 L428.1 34.6 L431.0 39.3 L433.9 44.2 L435.6 49.3 L435.3 54.7Z%22/%3E%3Cpath d=%22M455.3 60.0 L449.0 66.2 L441.9 71.6 L435.8 76.3 L432.3 81.0 L431.6 86.7 L433.1 93.7 L435.0 102.0 L435.7 110.8 L434.2 119.3 L430.1 126.8 L423.8 132.9 L416.2 137.8 L407.7 141.9 L398.7 145.1 L389.3 147.3 L379.4 147.9 L369.4 146.3 L360.0 142.5 L351.6 137.2 L344.2 131.5 L337.7 126.7 L331.0 123.6 L323.7 122.3 L315.4 121.7 L306.7 120.8 L298.6 118.5 L292.1 114.3 L287.7 108.5 L284.9 102.1 L282.7 95.7 L279.7 90.0 L275.1 84.7 L268.9 79.5 L262.2 73.8 L256.2 67.3 L252.1 60.0 L250.4 52.3 L250.8 44.6 L252.7 37.0 L255.4 29.6 L259.0 22.3 L264.0 15.6 L270.8 10.0 L279.8 6.2 L290.5 4.4 L301.9 4.6 L312.5 5.7 L321.4 6.5 L328.2 5.4 L333.6 2.0 L338.7 -3.5 L344.6 -10.0 L351.7 -15.9 L360.0 -20.0 L368.9 -21.7 L377.9 -21.4 L386.7 -19.8 L395.4 -17.8 L404.2 -15.8 L413.1 -13.5 L421.7 -10.5 L429.5 -6.2 L435.8 -0.6 L440.4 6.0 L443.9 13.0 L446.9 19.9 L450.2 26.3 L454.0 32.6 L457.6 39.1 L459.6 45.9 L459.0 53.1Z%22/%3E%3Cpath d=%22M477.5 60.0 L469.7 67.7 L461.1 74.3 L453.9 80.1 L450.0 86.2 L449.6 93.4 L451.8 102.4 L454.5 112.9 L455.5 124.1 L453.5 134.8 L448.1 144.0 L440.0 151.4 L430.2 157.2 L419.4 161.9 L408.0 165.5 L396.2 167.9 L383.9 168.4 L371.6 166.4 L360.0 161.8 L349.6 155.3 L340.5 148.5 L332.2 142.9 L323.9 139.3 L314.7 137.8 L304.3 137.2 L293.5 136.0 L283.4 133.0 L275.5 127.6 L270.1 120.4 L266.7 112.3 L263.9 104.4 L260.1 97.3 L254.2 90.8 L246.2 84.4 L237.5 77.3 L229.8 69.1 L224.6 60.0 L222.5 50.4 L223.2 40.7 L225.9 31.3 L229.8 22.1 L234.8 13.3 L241.3 5.2 L250.1 -1.6 L261.4 -6.2 L274.7 -8.2 L288.6 -8.1 L301.5 -6.8 L312.2 -6.3 L320.4 -8.0 L326.9 -12.7 L333.2 -19.9 L340.6 -28.2 L349.5 -35.6 L360.0 -40.5 L371.2 -42.5 L382.4 -41.8 L393.3 -39.5 L404.0 -36.8 L414.9 -34.1 L425.9 -31.2 L436.6 -27.5 L446.3 -22.3 L454.3 -15.4 L460.2 -7.2 L464.6 1.4 L468.3 10.0 L472.4 18.1 L476.9 26.0 L481.0 34.1 L483.3 42.6 L482.3 51.4Z%22/%3E%3Cpath d=%22M499.2 60.0 L490.1 69.1 L480.0 76.9 L471.9 84.0 L467.8 91.4 L467.9 100.3 L471.1 111.3 L474.6 124.2 L475.9 137.8 L473.3 150.6 L466.5 161.6 L456.4 170.2 L444.2 176.7 L431.0 181.8 L417.2 185.7 L402.9 188.2 L388.3 188.5 L373.8 186.0 L360.0 180.6 L347.6 173.2 L336.8 165.5 L326.8 159.0 L316.8 155.0 L305.6 153.4 L293.1 152.7 L280.1 151.2 L268.2 147.5 L258.8 141.0 L252.5 132.2 L248.6 122.4 L245.2 113.0 L240.5 104.6 L233.1 96.9 L223.3 89.3 L212.5 80.8 L203.0 71.0 L196.6 60.0 L194.2 48.4 L195.3 36.8 L199.0 25.5 L204.3 14.7 L210.8 4.4 L219.1 -5.1 L230.0 -12.8 L243.6 -18.2 L259.3 -20.6 L275.6 -20.4 L290.6 -19.3 L303.0 -19.0 L312.5 -21.5 L320.1 -27.6 L327.6 -36.6 L336.5 -46.8 L347.4 -55.7 L360.0 -61.5 L373.5 -63.5 L387.0 -62.3 L399.9 -59.2 L412.6 -55.7 L425.5 -52.3 L438.6 -48.9 L451.4 -44.5 L463.1 -38.3 L472.8 -30.2 L480.0 -20.6 L485.3 -10.2 L489.9 0.0 L494.6 9.8 L499.7 19.3 L504.3 29.1 L506.6 39.3 L505.1 49.8Z%22/%3E%3Cpath d=%22M520.5 60.0 L510.0 70.5 L498.7 79.6 L489.9 87.8 L485.7 96.6 L486.6 107.2 L490.8 120.4 L495.2 135.7 L496.7 151.8 L493.5 166.8 L485.2 179.4 L472.9 189.0 L458.3 196.1 L442.5 201.5 L426.2 205.5 L409.6 208.0 L392.7 208.2 L375.9 205.3 L360.0 199.2 L345.7 191.0 L333.0 182.3 L321.4 175.2 L309.5 170.9 L296.4 169.1 L281.8 168.3 L266.8 166.5 L253.0 162.0 L242.2 154.2 L235.0 143.9 L230.5 132.5 L226.6 121.6 L220.9 111.9 L211.9 103.1 L200.0 94.3 L187.1 84.4 L175.7 72.9 L168.1 60.0 L165.5 46.4 L167.3 32.8 L172.2 19.7 L179.0 7.3 L187.3 -4.4 L197.5 -15.1 L210.3 -23.8 L226.2 -29.8 L244.3 -32.5 L262.9 -32.6 L279.9 -31.5 L293.8 -31.7 L304.5 -35.2 L313.2 -42.8 L321.9 -53.7 L332.3 -65.8 L345.1 -76.1 L360.0 -82.6 L375.8 -84.6 L391.5 -82.8 L406.5 -78.9 L421.2 -74.5 L436.0 -70.4 L451.2 -66.4 L466.2 -61.3 L480.0 -54.4 L491.4 -45.1 L499.9 -33.9 L506.2 -21.9 L511.4 -9.9 L516.7 1.5 L522.3 12.7 L527.2 24.2 L529.5 36.1 L527.4 48.3Z%22/%3E%3C/g%3E%3C/svg%3E"); background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat; }
+.tk { background: #FFFEF8; }
+.stub { background: var(--tint); }
+.stub .dow, .stub .mon { color: #E4F1E5; }
+.pin path { fill: #BC3F3F; }
+.holes i.on { background: #BC3F3F; border-color: #BC3F3F; }
+.badge { background: rgba(58, 135, 96, 0.16); }
+nav { background: rgba(250, 247, 236, 0.96); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid #D6CCB5; }
+nav button[aria-current="page"] { background: rgba(58, 135, 96, 0.2); color: #276944; }
+
+/* Pinterest-style: white, red accent, masonry cards */
+:root { color-scheme: light; --bg: #FFFFFF; --card: #F1F1EF; --card-2: #E9E9E6; --text: #111111; --muted: #767676; --line: #E2E2E0; --brand: #BC3F3F; --brand-hover: #A03232; --brand-soft: #BC3F3F; --tint: #BC3F3F; --f-sans: "Figtree", "Noto Sans Devanagari", "Noto Sans Malayalam", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; --f-cond: var(--f-sans); }
+body { background-image: none; background-color: #fff; font-size: 16px; }
+.mark, .lede, .page, .title, .sub, .wbtn, .slip, .seg button, nav button, .pinchip, .badge, .cityrow b, .stub .dow, .stub .mon, .stub .num, .where b, #splash .sname { text-transform: none; letter-spacing: 0; font-family: var(--f-sans); }
+.mark { font-size: 1.5rem; font-weight: 800; color: var(--brand); }
+.lede, .page { font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
+.sub { font-size: 0.95rem; font-weight: 700; }
+.search { background: var(--card); border: 0; border-radius: 999px; }
+.search:focus-within { box-shadow: 0 0 0 3px #8FB8F6; }
+.wbtn { font-size: 1rem; font-weight: 700; border-radius: 999px; padding: 9px 16px; background: var(--card-2); color: var(--text); }
+.wbtn:hover { background: #DCDCD8; color: var(--text); }
+.wbtn[aria-pressed="true"] { background: #111; color: #fff; }
+.when { gap: 8px; }
+.seg { background: var(--card); border-radius: 999px; }
+.seg button { font-size: 0.95rem; border-radius: 999px; }
+.seg button[aria-pressed="true"] { background: #111; color: #fff; box-shadow: none; }
+.slip { border-radius: 999px; font-size: 1rem; text-transform: none; letter-spacing: 0; color: #fff; background: var(--brand); }
+.slip.alt { background: var(--card-2); color: var(--text); }
+.slip.alt:hover { background: #DCDCD8; }
+.loc, .back, .linkbtn { color: var(--text); }
+.loc::before { background: var(--brand); }
+.rows, .sticky, .sheet, .cities, .empty { border-radius: 20px; }
+.f input, .f select, .f textarea { border-radius: 16px; background: var(--card); border-color: transparent; }
+.f input:focus, .f textarea:focus { border-color: #8FB8F6; }
+.badge { background: rgba(188, 63, 63, 0.12); color: var(--brand); font-size: 0.8rem; }
+.badge::before { background: var(--brand); }
+:focus-visible { outline-color: #0074E8; }
+
+.masonry { column-count: 2; column-gap: 12px; padding-top: 6px; }
+.pc { break-inside: avoid; display: block; margin: 0 0 18px; cursor: pointer; }
+.cv { position: relative; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px 14px; background-image: radial-gradient(circle at 85% 12%, rgba(255,255,255,.55) 0 34px, transparent 35px), radial-gradient(circle at 105% 55%, rgba(255,255,255,.3) 0 54px, transparent 55px); }
+.pc:hover .cv { filter: brightness(.94); }
+.cvn { font-weight: 800; font-size: 2.6rem; line-height: .95; color: #111; }
+.cvm { font-weight: 700; font-size: 0.8rem; color: rgba(17,17,17,.65); }
+.cvb { position: absolute; top: 10px; left: 10px; background: #fff; color: #111; font-weight: 700; font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; }
+.pt { margin: 8px 2px 0; font-weight: 700; font-size: 0.98rem; line-height: 1.25; overflow-wrap: anywhere; }
+.pm { margin: 3px 2px 0; font-size: 0.82rem; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+.ph { display: flex; align-items: center; gap: 7px; margin: 8px 2px 0; min-width: 0; }
+.av { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #111; color: #fff; font-weight: 700; font-size: 0.72rem; display: grid; place-items: center; }
+.pn { flex: 1; min-width: 0; font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps { flex: none; font-size: 0.74rem; font-weight: 700; color: #0F7B3E; }
+.ps.full { color: var(--muted); }
+
+.tk { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }
+.stub { background: var(--brand); border-radius: 15px 0 0 15px; }
+.stub .dow, .stub .mon { color: #F4D4D4; }
+.title { font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+.tkw.big .title { font-size: 1.5rem; }
+.where b { font-size: 0.95rem; }
+.holes i.on { background: var(--brand); border-color: var(--brand); }
+.mapbox { background: #EFEFEC; border-radius: 20px; border-color: var(--line); }
+.pin path { fill: var(--brand); stroke: #fff; }
+.pin.sel path { fill: #111; stroke: #fff; }
+.pin.sel text { fill: #fff; }
+.pin.full path { fill: #A9A9A5; }
+.pinchip { background: var(--card-2); color: var(--text); border-radius: 50%; }
+.pinchip[aria-pressed="true"] { background: #111; color: #fff; }
+nav { background: rgba(255, 255, 255, 0.96); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.14); border-radius: 999px; }
+nav button { color: #5F5F5F; border-radius: 999px; font-size: 0.74rem; }
+nav button[aria-current="page"] { background: none; color: #111; }
+nav button[aria-current="page"] svg { stroke-width: 2.6; }
+#toast { background: #111; color: #fff; border-radius: 999px; }
+#splash .sname { font-size: 2rem; font-weight: 800; color: var(--brand); }
+
+.tk { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 10px 20px -12px rgba(0,0,0,.3); border-color: #DADAD6; }
+.tk::before, .tk::after { background: #fff; border-color: #DADAD6; }
+.title { font-size: 1.2rem; }
+.bar i { opacity: .9; }
+
+/* Desktop layout */
+.mapgrid { display: block; }
+@media (min-width: 900px) {
+  body { padding-block: 84px 48px; }
+  .app { max-width: 1120px; }
+  .top { position: relative; }
+  nav { top: calc(14px + env(safe-area-inset-top, 0px)); bottom: auto; width: 380px; max-width: 380px; padding: 5px; border-radius: 999px; }
+  nav button { padding: 8px 4px 7px; }
+  .search { max-width: 640px; }
+  .lede { font-size: 2.2rem; }
+  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .mapgrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .mapgrid .list { grid-template-columns: minmax(0, 1fr); }
+  .mapbox { border-radius: 20px; }
+  #main > .detail, #main .sheetw, #main .cities, #main > .sheet, #main .preview { max-width: 680px; margin-inline: auto; }
+  #main > .intro { max-width: 680px; margin-inline: auto; }
+  #toast { bottom: 40px; }
+  .page { margin-top: 28px; }
+}
+@media (min-width: 1300px) {
+  .app { max-width: 1240px; }
+  .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mapgrid .list { grid-template-columns: minmax(0, 1fr); }
+}
+
+.locbox { display: grid; gap: 10px; }
+.locbox .linkbtn { justify-self: start; color: var(--brand); text-decoration: none; }
+.locbox .linkbtn:hover { text-decoration: underline; }
+.pinst { margin: 0; font-size: 0.85rem; min-height: 0; color: var(--muted); }
+.pinst:empty { display: none; }
+.pinst.ok { color: #0F7B3E; }
+.pinst.bad { color: var(--brand); }
+
+.plw { position: relative; min-width: 0; }
+.sugg { position: absolute; z-index: 30; left: 0; top: calc(100% + 4px); width: 280px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 28px rgba(0,0,0,.18); padding: 6px; display: grid; }
+.sugg[hidden] { display: none; }
+.sg { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; border-radius: 10px; padding: 10px; font-size: 0.95rem; font-weight: 600; text-align: left; cursor: pointer; }
+.sg:hover, .sg:focus-visible { background: var(--card); outline: none; }
+.sgp { flex: none; width: 10px; height: 10px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--brand); }
+
+.share { background: var(--card); border-radius: 20px; padding: 16px 18px; display: grid; gap: 10px; }
+.share b { font-size: 0.95rem; }
+.sharerow { display: flex; gap: 8px; min-width: 0; }
+.sharerow input { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; color: var(--muted); }
+.sharerow2 { display: flex; gap: 8px; flex-wrap: wrap; }
+.chipbtn { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: #111; color: #fff; font-weight: 700; font-size: 0.9rem; padding: 10px 16px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.sharerow2 .chipbtn { background: var(--card-2); color: var(--text); }
+
+.mchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mchips:empty { display: none; }
+.mchip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 0.85rem; font-weight: 600; max-width: 100%; overflow-wrap: anywhere; }
+.mchip button { border: 0; background: var(--card-2); border-radius: 50%; width: 20px; height: 20px; line-height: 1; cursor: pointer; font-size: 0.85rem; padding: 0; }
+
+.topr { display: flex; align-items: center; gap: 8px; }
+.themebtn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--card); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.themebtn svg { width: 20px; height: 20px; }
+
+/* Colourful theme */
+body.colorful { color-scheme: light; --bg: #FFF4E2; --card: #FFE9C7; --card-2: #FFDDA8; --text: #1D1A3A; --muted: #6A5F7A; --line: #F2CF9A; --brand: #F0503C; --brand-hover: #D93F2B; --brand-soft: #F0503C; }
+body.colorful { background-color: #FFF4E2; background-image: radial-gradient(circle at 8% 2%, #FFD2E1 0 140px, transparent 141px), radial-gradient(circle at 98% 14%, #C9E7FF 0 120px, transparent 121px), radial-gradient(circle at 92% 62%, #CDF3D8 0 150px, transparent 151px), radial-gradient(circle at 4% 88%, #E4D3FF 0 130px, transparent 131px); background-attachment: fixed; }
+body.colorful .logo rect { fill: #F0503C; }
+body.colorful .mark { color: #1D1A3A; }
+body.colorful .lede { display: block; width: fit-content; max-width: 100%; background: linear-gradient(transparent 58%, #FFD43B 58%); }
+body.colorful .search { background: #fff; border: 2px solid #1D1A3A; }
+body.colorful .themebtn, body.colorful .langpick select { background: #fff; border: 2px solid #1D1A3A; }
+body.colorful .loc::before { background: #F0503C; }
+body.colorful .wbtn { background: #fff; border: 2px solid #1D1A3A; color: #1D1A3A; }
+body.colorful .wbtn:nth-child(1)[aria-pressed="true"] { background: #F0503C; border-color: #1D1A3A; color: #fff; }
+body.colorful .wbtn:nth-child(2)[aria-pressed="true"] { background: #16A37F; border-color: #1D1A3A; color: #fff; }
+body.colorful .wbtn:nth-child(3)[aria-pressed="true"] { background: #2F6FE0; border-color: #1D1A3A; color: #fff; }
+body.colorful .wbtn:nth-child(4)[aria-pressed="true"] { background: #8B50E0; border-color: #1D1A3A; color: #fff; }
+body.colorful .seg { background: #fff; border: 2px solid #1D1A3A; }
+body.colorful .seg button[aria-pressed="true"] { background: #FFD43B; color: #1D1A3A; }
+body.colorful .tk { background: #fff; border: 2px solid #1D1A3A; box-shadow: 4px 4px 0 #1D1A3A; border-radius: 14px; }
+body.colorful .stub { background: var(--tc, #F0503C); border-right: 2px dashed rgba(255,255,255,.7); border-radius: 11px 0 0 11px; }
+body.colorful .stub .num, body.colorful .stub .dow, body.colorful .stub .mon { color: var(--tt, #fff); }
+body.colorful .tk::before, body.colorful .tk::after { background: #FFF4E2; border: 2px solid #1D1A3A; }
+body.colorful .holes i { border-color: #1D1A3A; }
+body.colorful .holes i.on { background: #1D1A3A; border-color: #1D1A3A; }
+body.colorful .bar i { background: repeating-linear-gradient(90deg, #1D1A3A 0 2px, transparent 2px 4px, #1D1A3A 4px 5px, transparent 5px 8px, #1D1A3A 8px 11px, transparent 11px 13px, #1D1A3A 13px 14px, transparent 14px 17px); }
+body.colorful .badge { background: #FFD43B; color: #1D1A3A; }
+body.colorful .badge::before { background: #1D1A3A; }
+body.colorful .slip { background: #F0503C; color: #fff; border: 2px solid #1D1A3A; box-shadow: 3px 3px 0 #1D1A3A; }
+body.colorful .slip:hover:not([disabled]) { background: #D93F2B; }
+body.colorful .slip[disabled] { background: #EADFCB; color: #6A5F7A; box-shadow: none; }
+body.colorful .slip.alt { background: #fff; color: #1D1A3A; }
+body.colorful .rows, body.colorful .sticky, body.colorful .sheet, body.colorful .cities, body.colorful .share { background: #fff; border: 2px solid #1D1A3A; }
+body.colorful .f input, body.colorful .f select, body.colorful .f textarea, body.colorful .sharerow input { background: #FFF9EE; border: 2px solid #1D1A3A; }
+body.colorful .chipbtn { background: #1D1A3A; color: #fff; }
+body.colorful .sharerow2 .chipbtn { background: #C9E7FF; color: #1D1A3A; }
+body.colorful .mapbox { background: #D9F0F7; border: 2px solid #1D1A3A; }
+body.colorful .pin path { fill: #F0503C; stroke: #1D1A3A; stroke-width: 1.8; }
+body.colorful .pin.sel path { fill: #FFD43B; stroke: #1D1A3A; }
+body.colorful .pin.sel text { fill: #1D1A3A; }
+body.colorful .pin.full path { fill: #B9B2C6; }
+body.colorful .pinchip { background: #fff; border: 2px solid #1D1A3A; color: #1D1A3A; }
+body.colorful .pinchip[aria-pressed="true"] { background: #F0503C; color: #fff; }
+body.colorful nav { background: #1D1A3A; border: 2px solid #1D1A3A; box-shadow: 0 8px 0 rgba(29,26,58,.18); }
+body.colorful nav button { color: #fff; }
+body.colorful nav button[aria-current="page"] { background: #FFD43B; color: #1D1A3A; }
+body.colorful #toast { background: #1D1A3A; color: #FFD43B; }
+body.colorful #splash { background: #FFF4E2; }
+body.colorful .sugg { border: 2px solid #1D1A3A; }
+body.colorful .sgp { background: #F0503C; }
+body.colorful .mchip { border: 2px solid #1D1A3A; }
+body.colorful .back, body.colorful .linkbtn, body.colorful .loc { color: #1D1A3A; }
+
+.delbox { display: flex; gap: 10px; margin-top: 14px; }
+.delbtn { flex: 1; border: 2px solid var(--brand); background: #fff; color: var(--brand); border-radius: 999px; font: inherit; font-weight: 700; padding: 12px 16px; cursor: pointer; }
+.delbtn.sure { background: var(--brand); color: #fff; }
+.delbtn.keep { border-color: var(--line); color: var(--text); }
+
+.when { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.when::-webkit-scrollbar { display: none; }
+.wbtn { flex: 0 0 auto; white-space: nowrap; font-size: 0.76rem; padding: 6px 8px; letter-spacing: 0; }
+
+/* ---- sign-in ---- */
+.authbtn { border: 0; background: var(--card); color: var(--text); font: inherit; font-weight: 700; font-size: 0.84rem; padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.authbtn.in { background: var(--brand); color: #fff; }
+#auth[hidden] { display: none; }
+#auth { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.authcard { position: relative; width: 100%; max-width: 380px; background: #fff; color: #111; border-radius: 20px; padding: 26px 22px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.authcard h2 { margin: 0 0 14px; font-size: 1.35rem; font-weight: 800; }
+.authcard input { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 13px 14px; border: 1.5px solid #E2E2E0; border-radius: 12px; font: inherit; font-size: 1rem; background: #fff; color: #111; }
+.authcard input:focus { outline: none; border-color: var(--brand); }
+.authgo { width: 100%; border: 0; background: var(--brand); color: #fff; font: inherit; font-weight: 800; font-size: 1rem; padding: 13px; border-radius: 999px; cursor: pointer; margin-top: 4px; }
+.authgo[disabled] { opacity: .6; }
+.authx { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: #767676; cursor: pointer; padding: 6px 10px; }
+.autherr { color: #B3261E; font-size: 0.86rem; min-height: 1.2em; margin: 0 0 6px; }
+.authswap { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: center; }
+</style>
+
+<div id="splash" aria-hidden="true"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#BC3F3F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F6F1E2" stroke-opacity=".35" stroke-width="3"/><circle cx="32" cy="15" r="6.5" fill="#F6F1E2"/><circle cx="17.3" cy="40.5" r="6.5" fill="#F6F1E2"/><circle cx="46.7" cy="40.5" r="6.5" fill="#F6F1E2"/></svg><div class="sname">Gather</div></div>
+<div class="app">
+  <header class="top">
+    <h1 class="mark"><svg class="logo sm" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#BC3F3F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F6F1E2" stroke-opacity=".35" stroke-width="3"/><circle cx="32" cy="15" r="6.5" fill="#F6F1E2"/><circle cx="17.3" cy="40.5" r="6.5" fill="#F6F1E2"/><circle cx="46.7" cy="40.5" r="6.5" fill="#F6F1E2"/></svg><span>Gather</span></h1>
+    <div class="topr"><button type="button" class="authbtn" id="authbtn" data-authact="open"></button><label class="langpick"><select id="lang"></select></label></div>
+  </header>
+  <div class="search" id="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search"></div>
+  <button type="button" class="loc" id="loc" data-loc></button>
+  <p class="lede" id="lede"></p>
+  <p class="count" id="count"></p>
+  <main id="main"></main>
+</div>
+
+<nav aria-label="Main">
+  <div>
+    <button type="button" data-tab="browse"></button>
+    <button type="button" data-tab="host"></button>
+    <button type="button" data-tab="going"></button>
+  </div>
+</nav>
+<div id="auth" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+var LANGS = [['en', 'English'], ['hi', 'हिन्दी'], ['ml', 'മലയാളം'], ['et', 'Eesti'], ['ru', 'Русский'], ['fi', 'Suomi'], ['sv', 'Svenska'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['it', 'Italiano'], ['pt', 'Português'], ['pl', 'Polski']];
+
+var I = {
+en: {
+  search: "Search plans or places…",
+  aIn: "Sign in", aUp: "Create account", aEmail: "Email", aPass: "Password (6+ characters)", aName: "Your name", aOut: "Sign out", aToUp: "New here? Create an account", aToIn: "Already have an account? Sign in", aNeed: "Please sign in first", aErr: "That didn't work. Check your details and try again.", aCheck: "Check your email to confirm your account, then sign in.",
+  delSure: "Yes, delete it", delNo: "Keep it", tDeleted: "Plan deleted",
+  emailPh: "Friends' email addresses, separated by commas", sendInvite: "Email invite", badEmail: "Please check the email addresses.", copyMsg: "Copy message", mailNote: "Opens your email app. Gather doesn't send the email itself.",
+  invite: "Invite people", copyLink: "Copy link", copied: "Link copied", inviteMsg: "Join me: {title}",
+  editPlan: "Edit this plan", editTitle: "Edit your plan", saveChanges: "Save changes", tSaved: "Changes saved",
+  findMaps: "Find it on Google Maps", pasteLink: "Paste the Google Maps link or coordinates", pinOk: "Location saved. It will show on the map.", pinBad: "No location found in that link. Open the place in Google Maps, copy the link from the address bar and paste it here.",
+  someone: "Someone", delPlan: "Delete this plan", tErr: "Could not save. Try again.",
+  viewList: "List", viewMap: "Map", mapNote: "Prototype map: pins only, no street tiles.", openMaps: "Open in Maps", mapEmpty: "No plans to show on the map.",
+  tagline: "Find your people.",
+  invites: { one: "{n} invite still open", other: "{n} invites still open" },
+  proto: "Prototype. Sample plans only. Nothing is saved or sent.",
+  anytime: "Anytime", today: "Today", tomorrow: "Tomorrow", weekend: "This weekend",
+  emptyDay: "Nothing pinned for that yet. Why not make a plan yourself?",
+  emptyCity: "No plans in {city} yet. Be the first to post one.",
+  makeFirst: "Make the first plan",
+  plansIn: "Plans in {city}", change: "change",
+  browse: "Browse", host: "Host", mine: "My plans",
+  back: "← Back to the board",
+  whereTitle: "Where are you?",
+  whereIntro: "The board only shows plans where you are. Change it whenever you travel or move.",
+  useLoc: "Use my location", typeCity: "Or type any city", cityPh: "Berlin, Toronto, Kerala…",
+  plansN: { one: "{n} plan", other: "{n} plans" },
+  useCity: "Use {city}", anyCity: "any city works",
+  showing: "Showing plans in {city}",
+  geo: "This preview can't read your location. Pick a city below.",
+  hostingThis: "You are hosting this", going: "You're going", full: "Full", join: "Count me in", cancel: "Cancel my spot",
+  rWhen: "When", rWhere: "Where", rHost: "Host", rSpots: "Spots",
+  noDetails: "No details yet.", yourNote: "Your note", fromName: "From {name}", inOf: "{a} of {b} in",
+  leftN: "{n} left", noneLeft: "None left",
+  spots: { one: "{n} spot left", other: "{n} spots left" },
+  hostedBy: "Hosted by {name}", you: "you",
+  makePlan: "Make a plan", hostIntro: "Say what you are up to and who you would like along. It goes up in {city}.",
+  fPlan: "What is the plan?", fPlanPh: "Coffee, a walk, a movie, anything", fDate: "Date", fTime: "Time", fPlace: "Place", fPlacePh: "Area or venue", fPeople: "People", fMore: "Tell people more", fMorePh: "Who are you hoping to meet?", post: "Post my plan",
+  pvTitle: "Your plan here", pvPlace: "Somewhere in {city}",
+  youGoing: "You are going", youHosting: "You are hosting", nothingYet: "Nothing yet. Pick a ticket on the board.", notPosted: "You have not posted a plan yet.",
+  tCancelled: "Spot cancelled", tIn: "You're in. See you there!", tPosted: "Plan posted. People in {city} can join now.",
+  stGoing: "Going", stHosting: "Hosting", lang: "Language"
+},
+hi: {
+  search: "प्लान या जगह खोजें…",
+  aIn: "साइन इन", aUp: "खाता बनाएँ", aEmail: "ईमेल", aPass: "पासवर्ड (कम से कम 6 अक्षर)", aName: "आपका नाम", aOut: "साइन आउट", aToUp: "नए हैं? खाता बनाएँ", aToIn: "पहले से खाता है? साइन इन करें", aNeed: "पहले साइन इन करें", aErr: "यह नहीं हुआ। अपनी जानकारी जाँचकर फिर कोशिश करें।", aCheck: "खाता पक्का करने के लिए अपना ईमेल देखें, फिर साइन इन करें।",
+  delSure: "हाँ, हटाएँ", delNo: "रहने दें", tDeleted: "प्लान हटा दिया गया",
+  emailPh: "दोस्तों के ईमेल पते, कॉमा से अलग करें", sendInvite: "ईमेल से बुलाएँ", badEmail: "कृपया ईमेल पते जाँचें।", copyMsg: "संदेश कॉपी करें", mailNote: "यह आपका ईमेल ऐप खोलता है। Gather खुद ईमेल नहीं भेजता।",
+  invite: "लोगों को बुलाएँ", copyLink: "लिंक कॉपी करें", copied: "लिंक कॉपी हो गया", inviteMsg: "मेरे साथ आइए: {title}",
+  editPlan: "यह प्लान बदलें", editTitle: "अपना प्लान बदलें", saveChanges: "बदलाव सेव करें", tSaved: "बदलाव सेव हो गए",
+  findMaps: "Google Maps पर खोजें", pasteLink: "Google Maps लिंक या निर्देशांक पेस्ट करें", pinOk: "लोकेशन सेव हुई। यह नक्शे पर दिखेगी।", pinBad: "इस लिंक में लोकेशन नहीं मिली। Google Maps में जगह खोलें, एड्रेस बार से लिंक कॉपी करके यहाँ पेस्ट करें।",
+  someone: "कोई", delPlan: "यह प्लान हटाएँ", tErr: "सेव नहीं हो सका। फिर कोशिश करें।",
+  viewList: "सूची", viewMap: "नक्शा", mapNote: "प्रोटोटाइप नक्शा: सिर्फ़ पिन, सड़कें नहीं।", openMaps: "मैप्स में खोलें", mapEmpty: "नक्शे पर दिखाने के लिए कोई प्लान नहीं।",
+  tagline: "अपने जैसे लोगों से मिलिए।",
+  invites: { one: "{n} न्योता अभी खुला है", other: "{n} न्योते अभी खुले हैं" },
+  proto: "प्रोटोटाइप। सिर्फ़ नमूना प्लान। कुछ भी सेव या भेजा नहीं जाता।",
+  anytime: "कभी भी", today: "आज", tomorrow: "कल", weekend: "इस सप्ताहांत",
+  emptyDay: "इसके लिए अभी कुछ नहीं है। क्यों न खुद एक प्लान बनाएँ?",
+  emptyCity: "{city} में अभी कोई प्लान नहीं है। पहला प्लान आप डालें।",
+  makeFirst: "पहला प्लान बनाएँ",
+  plansIn: "{city} के प्लान", change: "बदलें",
+  browse: "देखें", host: "बनाएँ", mine: "मेरे प्लान",
+  back: "← बोर्ड पर वापस",
+  whereTitle: "आप कहाँ हैं?",
+  whereIntro: "बोर्ड पर सिर्फ़ आपकी जगह के प्लान दिखते हैं। यात्रा या शहर बदलने पर इसे बदल लें।",
+  useLoc: "मेरी लोकेशन इस्तेमाल करें", typeCity: "या कोई भी शहर लिखें", cityPh: "बर्लिन, टोरंटो, केरल…",
+  plansN: { one: "{n} प्लान", other: "{n} प्लान" },
+  useCity: "{city} चुनें", anyCity: "कोई भी शहर चलेगा",
+  showing: "{city} के प्लान दिखा रहे हैं",
+  geo: "यह प्रीव्यू आपकी लोकेशन नहीं पढ़ सकता। नीचे से शहर चुनें।",
+  hostingThis: "आप इसके आयोजक हैं", going: "आप आ रहे हैं", full: "भरा हुआ", join: "मुझे जोड़ें", cancel: "मेरी जगह रद्द करें",
+  rWhen: "कब", rWhere: "कहाँ", rHost: "आयोजक", rSpots: "जगहें",
+  noDetails: "अभी कोई जानकारी नहीं।", yourNote: "आपका नोट", fromName: "{name} की ओर से", inOf: "{b} में से {a} आ रहे हैं",
+  leftN: "{n} बाकी", noneLeft: "कोई जगह नहीं",
+  spots: { one: "{n} जगह बाकी", other: "{n} जगहें बाकी" },
+  hostedBy: "आयोजक: {name}", you: "आप",
+  makePlan: "प्लान बनाएँ", hostIntro: "बताइए आप क्या करने वाले हैं और किसे साथ बुलाना चाहते हैं। यह {city} में दिखेगा।",
+  fPlan: "प्लान क्या है?", fPlanPh: "कॉफ़ी, सैर, फ़िल्म, कुछ भी", fDate: "तारीख़", fTime: "समय", fPlace: "जगह", fPlacePh: "इलाक़ा या स्थान", fPeople: "लोग", fMore: "थोड़ा और बताएँ", fMorePh: "आप किससे मिलना चाहते हैं?", post: "मेरा प्लान डालें",
+  pvTitle: "आपका प्लान", pvPlace: "{city} में कहीं",
+  youGoing: "आप आ रहे हैं", youHosting: "आप आयोजक हैं", nothingYet: "अभी कुछ नहीं। बोर्ड से कोई टिकट चुनें।", notPosted: "आपने अभी कोई प्लान नहीं डाला।",
+  tCancelled: "जगह रद्द हुई", tIn: "आप शामिल हैं। मिलते हैं!", tPosted: "प्लान डल गया। {city} के लोग अब जुड़ सकते हैं।",
+  stGoing: "आ रहे", stHosting: "आयोजक", lang: "भाषा"
+},
+ml: {
+  search: "പ്ലാനുകളോ സ്ഥലങ്ങളോ തിരയുക…",
+  aIn: "സൈൻ ഇൻ", aUp: "അക്കൗണ്ട് ഉണ്ടാക്കുക", aEmail: "ഇമെയിൽ", aPass: "പാസ്‌വേഡ് (കുറഞ്ഞത് 6 അക്ഷരം)", aName: "നിങ്ങളുടെ പേര്", aOut: "സൈൻ ഔട്ട്", aToUp: "പുതിയതാണോ? അക്കൗണ്ട് ഉണ്ടാക്കുക", aToIn: "അക്കൗണ്ട് ഉണ്ടോ? സൈൻ ഇൻ ചെയ്യുക", aNeed: "ആദ്യം സൈൻ ഇൻ ചെയ്യൂ", aErr: "ഇത് നടന്നില്ല. വിവരങ്ങൾ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കൂ.", aCheck: "അക്കൗണ്ട് സ്ഥിരീകരിക്കാൻ ഇമെയിൽ നോക്കൂ, എന്നിട്ട് സൈൻ ഇൻ ചെയ്യൂ.",
+  delSure: "അതെ, ഇല്ലാതാക്കൂ", delNo: "വേണ്ട", tDeleted: "പ്ലാൻ ഇല്ലാതാക്കി",
+  emailPh: "സുഹൃത്തുക്കളുടെ ഇമെയിൽ വിലാസങ്ങൾ, കോമ ഇട്ട് വേർതിരിക്കുക", sendInvite: "ഇമെയിൽ ക്ഷണം", badEmail: "ഇമെയിൽ വിലാസങ്ങൾ പരിശോധിക്കുക.", copyMsg: "സന്ദേശം പകർത്തുക", mailNote: "ഇത് നിങ്ങളുടെ ഇമെയിൽ ആപ്പ് തുറക്കും. Gather ഇമെയിൽ അയയ്ക്കില്ല.",
+  invite: "ആളുകളെ ക്ഷണിക്കുക", copyLink: "ലിങ്ക് പകർത്തുക", copied: "ലിങ്ക് പകർത്തി", inviteMsg: "എന്നോടൊപ്പം ചേരൂ: {title}",
+  editPlan: "ഈ പ്ലാൻ എഡിറ്റ് ചെയ്യുക", editTitle: "നിങ്ങളുടെ പ്ലാൻ എഡിറ്റ് ചെയ്യുക", saveChanges: "മാറ്റങ്ങൾ സേവ് ചെയ്യുക", tSaved: "മാറ്റങ്ങൾ സേവ് ചെയ്തു",
+  findMaps: "Google Maps-ൽ കണ്ടെത്തുക", pasteLink: "Google Maps ലിങ്കോ കോർഡിനേറ്റുകളോ പേസ്റ്റ് ചെയ്യുക", pinOk: "ലൊക്കേഷൻ സേവ് ചെയ്തു. മാപ്പിൽ കാണാം.", pinBad: "ഈ ലിങ്കിൽ ലൊക്കേഷൻ കണ്ടില്ല. Google Maps-ൽ സ്ഥലം തുറന്ന് അഡ്രസ് ബാറിലെ ലിങ്ക് പകർത്തി ഇവിടെ പേസ്റ്റ് ചെയ്യുക.",
+  someone: "ഒരാൾ", delPlan: "ഈ പ്ലാൻ ഇല്ലാതാക്കുക", tErr: "സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  viewList: "പട്ടിക", viewMap: "മാപ്പ്", mapNote: "പ്രോട്ടോടൈപ്പ് മാപ്പ്: പിന്നുകൾ മാത്രം, റോഡുകൾ ഇല്ല.", openMaps: "മാപ്സിൽ തുറക്കുക", mapEmpty: "മാപ്പിൽ കാണിക്കാൻ പ്ലാനുകളില്ല.",
+  tagline: "നിങ്ങളുടെ ആളുകളെ കണ്ടെത്തൂ.",
+  invites: { one: "{n} ക്ഷണം ഇപ്പോഴും തുറന്നിരിക്കുന്നു", other: "{n} ക്ഷണങ്ങൾ ഇപ്പോഴും തുറന്നിരിക്കുന്നു" },
+  proto: "പ്രോട്ടോടൈപ്പ്. മാതൃകാ പ്ലാനുകൾ മാത്രം. ഒന്നും സേവ് ചെയ്യുകയോ അയയ്ക്കുകയോ ഇല്ല.",
+  anytime: "ഏത് സമയവും", today: "ഇന്ന്", tomorrow: "നാളെ", weekend: "ഈ വാരാന്ത്യം",
+  emptyDay: "ഇതിന് ഇപ്പോൾ ഒന്നുമില്ല. സ്വന്തമായി ഒരു പ്ലാൻ ഉണ്ടാക്കിയാലോ?",
+  emptyCity: "{city}-ൽ ഇതുവരെ പ്ലാനുകളില്ല. ആദ്യത്തേത് നിങ്ങൾ ഇടൂ.",
+  makeFirst: "ആദ്യ പ്ലാൻ ഉണ്ടാക്കൂ",
+  plansIn: "{city}-ലെ പ്ലാനുകൾ", change: "മാറ്റുക",
+  browse: "കാണുക", host: "ഉണ്ടാക്കുക", mine: "എന്റെ പ്ലാനുകൾ",
+  back: "← ബോർഡിലേക്ക് തിരികെ",
+  whereTitle: "നിങ്ങൾ എവിടെയാണ്?",
+  whereIntro: "നിങ്ങളുള്ള സ്ഥലത്തെ പ്ലാനുകൾ മാത്രമേ ബോർഡിൽ കാണൂ. യാത്രയോ താമസം മാറ്റമോ ഉണ്ടെങ്കിൽ ഇത് മാറ്റാം.",
+  useLoc: "എന്റെ ലൊക്കേഷൻ ഉപയോഗിക്കുക", typeCity: "അല്ലെങ്കിൽ ഏതെങ്കിലും നഗരം ടൈപ്പ് ചെയ്യുക", cityPh: "ബെർലിൻ, ടൊറന്റോ, കേരളം…",
+  plansN: { one: "{n} പ്ലാൻ", other: "{n} പ്ലാനുകൾ" },
+  useCity: "{city} തിരഞ്ഞെടുക്കുക", anyCity: "ഏത് നഗരവും ആകാം",
+  showing: "{city}-ലെ പ്ലാനുകൾ കാണിക്കുന്നു",
+  geo: "ഈ പ്രിവ്യൂവിന് നിങ്ങളുടെ ലൊക്കേഷൻ വായിക്കാനാവില്ല. താഴെ നിന്ന് ഒരു നഗരം തിരഞ്ഞെടുക്കൂ.",
+  hostingThis: "ഇത് സംഘടിപ്പിക്കുന്നത് നിങ്ങളാണ്", going: "നിങ്ങൾ വരുന്നുണ്ട്", full: "നിറഞ്ഞു", join: "ഞാനുമുണ്ട്", cancel: "എന്റെ സീറ്റ് റദ്ദാക്കുക",
+  rWhen: "എപ്പോൾ", rWhere: "എവിടെ", rHost: "സംഘാടകർ", rSpots: "സീറ്റുകൾ",
+  noDetails: "വിവരങ്ങളൊന്നുമില്ല.", yourNote: "നിങ്ങളുടെ കുറിപ്പ്", fromName: "{name} എഴുതിയത്", inOf: "{b}-ൽ {a} പേർ",
+  leftN: "{n} ബാക്കി", noneLeft: "ഒഴിവില്ല",
+  spots: { one: "{n} സീറ്റ് ബാക്കി", other: "{n} സീറ്റ് ബാക്കി" },
+  hostedBy: "സംഘാടകർ: {name}", you: "നിങ്ങൾ",
+  makePlan: "പ്ലാൻ ഉണ്ടാക്കൂ", hostIntro: "എന്താണ് ചെയ്യാൻ പോകുന്നതെന്നും ആരെ കൂടെ കൂട്ടണമെന്നും എഴുതൂ. ഇത് {city}-ൽ വരും.",
+  fPlan: "എന്താണ് പ്ലാൻ?", fPlanPh: "കാപ്പി, നടത്തം, സിനിമ, എന്തും", fDate: "തീയതി", fTime: "സമയം", fPlace: "സ്ഥലം", fPlacePh: "പ്രദേശം അല്ലെങ്കിൽ സ്ഥലം", fPeople: "ആളുകൾ", fMore: "കൂടുതൽ പറയൂ", fMorePh: "ആരെ കാണാനാണ് ആഗ്രഹം?", post: "എന്റെ പ്ലാൻ പോസ്റ്റ് ചെയ്യുക",
+  pvTitle: "നിങ്ങളുടെ പ്ലാൻ", pvPlace: "{city}-ൽ എവിടെയെങ്കിലും",
+  youGoing: "നിങ്ങൾ വരുന്നു", youHosting: "നിങ്ങൾ സംഘടിപ്പിക്കുന്നു", nothingYet: "ഇതുവരെ ഒന്നുമില്ല. ബോർഡിൽ നിന്ന് ഒരു ടിക്കറ്റ് എടുക്കൂ.", notPosted: "നിങ്ങൾ ഇതുവരെ പ്ലാൻ പോസ്റ്റ് ചെയ്തിട്ടില്ല.",
+  tCancelled: "സീറ്റ് റദ്ദാക്കി", tIn: "നിങ്ങളെ ചേർത്തു. അവിടെ കാണാം!", tPosted: "പ്ലാൻ പോസ്റ്റ് ചെയ്തു. {city}-ലെ ആളുകൾക്ക് ഇനി ചേരാം.",
+  stGoing: "വരുന്നു", stHosting: "സംഘാടകൻ", lang: "ഭാഷ"
+},
+et: {
+  search: "Otsi plaane või kohti…",
+  aIn: "Logi sisse", aUp: "Loo konto", aEmail: "E-post", aPass: "Parool (vähemalt 6 märki)", aName: "Sinu nimi", aOut: "Logi välja", aToUp: "Uus siin? Loo konto", aToIn: "Konto juba olemas? Logi sisse", aNeed: "Palun logi esmalt sisse", aErr: "See ei õnnestunud. Kontrolli andmeid ja proovi uuesti.", aCheck: "Konto kinnitamiseks vaata oma e-posti, seejärel logi sisse.",
+  delSure: "Jah, kustuta", delNo: "Jäta alles", tDeleted: "Plaan kustutatud",
+  emailPh: "Sõprade e-posti aadressid, komadega eraldatud", sendInvite: "Saada kutse e-postiga", badEmail: "Kontrolli e-posti aadresse.", copyMsg: "Kopeeri sõnum", mailNote: "Avab sinu e-posti rakenduse. Gather ise kirja ei saada.",
+  invite: "Kutsu inimesi", copyLink: "Kopeeri link", copied: "Link kopeeritud", inviteMsg: "Tule minuga: {title}",
+  editPlan: "Muuda seda plaani", editTitle: "Muuda oma plaani", saveChanges: "Salvesta muudatused", tSaved: "Muudatused salvestatud",
+  findMaps: "Leia Google Mapsist", pasteLink: "Kleebi Google Mapsi link või koordinaadid", pinOk: "Asukoht salvestatud. See ilmub kaardile.", pinBad: "Lingist ei leitud asukohta. Ava koht Google Mapsis, kopeeri aadressiribalt link ja kleebi siia.",
+  someone: "Keegi", delPlan: "Kustuta see plaan", tErr: "Salvestamine ebaõnnestus. Proovi uuesti.",
+  viewList: "Nimekiri", viewMap: "Kaart", mapNote: "Prototüübi kaart: ainult nõelad, tänavaid pole.", openMaps: "Ava Mapsis", mapEmpty: "Kaardil pole midagi näidata.",
+  tagline: "Leia oma inimesed.",
+  invites: { one: "{n} kutse on veel avatud", other: "{n} kutset on veel avatud" },
+  proto: "Prototüüp. Ainult näidisplaanid. Midagi ei salvestata ega saadeta.",
+  anytime: "Igal ajal", today: "Täna", tomorrow: "Homme", weekend: "Sel nädalavahetusel",
+  emptyDay: "Selleks pole veel midagi. Tee ise plaan!",
+  emptyCity: "Linnas {city} pole veel plaane. Ole esimene, kes postitab.",
+  makeFirst: "Tee esimene plaan",
+  plansIn: "Plaanid: {city}", change: "muuda",
+  browse: "Sirvi", host: "Korralda", mine: "Minu plaanid",
+  back: "← Tagasi tahvlile",
+  whereTitle: "Kus sa oled?",
+  whereIntro: "Tahvlil on ainult sinu asukoha plaanid. Muuda seda, kui reisid või kolid.",
+  useLoc: "Kasuta minu asukohta", typeCity: "Või kirjuta mõni linn", cityPh: "Berliin, Toronto, Kerala…",
+  plansN: { one: "{n} plaan", other: "{n} plaani" },
+  useCity: "Kasuta: {city}", anyCity: "sobib iga linn",
+  showing: "Näitan plaane: {city}",
+  geo: "See eelvaade ei näe sinu asukohta. Vali allpool linn.",
+  hostingThis: "Sa korraldad seda", going: "Sa tuled", full: "Täis", join: "Mina tulen", cancel: "Tühista minu koht",
+  rWhen: "Millal", rWhere: "Kus", rHost: "Korraldaja", rSpots: "Kohti",
+  noDetails: "Üksikasju veel pole.", yourNote: "Sinu märkus", fromName: "Kellelt: {name}", inOf: "{a} / {b} tuleb",
+  leftN: "{n} vaba", noneLeft: "Vabu kohti pole",
+  spots: { one: "{n} koht vaba", other: "{n} kohta vaba" },
+  hostedBy: "Korraldaja: {name}", you: "sina",
+  makePlan: "Tee plaan", hostIntro: "Kirjuta, mida plaanid ja keda tahaksid kaasa. Plaan ilmub linnas {city}.",
+  fPlan: "Mis plaan on?", fPlanPh: "Kohv, jalutuskäik, film, mis iganes", fDate: "Kuupäev", fTime: "Kellaaeg", fPlace: "Koht", fPlacePh: "Piirkond või koht", fPeople: "Inimesi", fMore: "Räägi lähemalt", fMorePh: "Keda loodad kohata?", post: "Postita plaan",
+  pvTitle: "Sinu plaan", pvPlace: "Kuskil linnas {city}",
+  youGoing: "Sa tuled", youHosting: "Sa korraldad", nothingYet: "Veel pole midagi. Vali tahvlilt pilet.", notPosted: "Sa pole veel plaani postitanud.",
+  tCancelled: "Koht tühistatud", tIn: "Sa oled kirjas. Kohtumiseni!", tPosted: "Plaan postitatud. Linna {city} inimesed saavad nüüd liituda.",
+  stGoing: "Tuleb", stHosting: "Korraldan", lang: "Keel"
+},
+ru: {
+  search: "Поиск планов или мест…",
+  aIn: "Войти", aUp: "Создать аккаунт", aEmail: "Эл. почта", aPass: "Пароль (от 6 символов)", aName: "Ваше имя", aOut: "Выйти", aToUp: "Впервые здесь? Создайте аккаунт", aToIn: "Уже есть аккаунт? Войти", aNeed: "Сначала войдите", aErr: "Не получилось. Проверьте данные и попробуйте снова.", aCheck: "Подтвердите аккаунт по ссылке в письме, затем войдите.",
+  delSure: "Да, удалить", delNo: "Оставить", tDeleted: "План удалён",
+  emailPh: "Email друзей через запятую", sendInvite: "Пригласить по email", badEmail: "Проверьте адреса email.", copyMsg: "Копировать сообщение", mailNote: "Откроется ваша почта. Gather сам письмо не отправляет.",
+  invite: "Пригласить людей", copyLink: "Копировать ссылку", copied: "Ссылка скопирована", inviteMsg: "Присоединяйтесь: {title}",
+  editPlan: "Изменить этот план", editTitle: "Изменить ваш план", saveChanges: "Сохранить изменения", tSaved: "Изменения сохранены",
+  findMaps: "Найти в Google Картах", pasteLink: "Вставьте ссылку Google Карт или координаты", pinOk: "Место сохранено. Оно появится на карте.", pinBad: "В ссылке нет координат. Откройте место в Google Картах, скопируйте ссылку из адресной строки и вставьте сюда.",
+  someone: "Кто-то", delPlan: "Удалить этот план", tErr: "Не удалось сохранить. Попробуйте ещё раз.",
+  viewList: "Список", viewMap: "Карта", mapNote: "Карта прототипа: только метки, без улиц.", openMaps: "Открыть в Картах", mapEmpty: "На карте нечего показать.",
+  tagline: "Найди своих людей.",
+  invites: { one: "{n} приглашение ещё открыто", few: "{n} приглашения ещё открыто", many: "{n} приглашений ещё открыто", other: "{n} приглашений ещё открыто" },
+  proto: "Прототип. Только примеры планов. Ничего не сохраняется и не отправляется.",
+  anytime: "Любое время", today: "Сегодня", tomorrow: "Завтра", weekend: "В эти выходные",
+  emptyDay: "Пока ничего нет. Почему бы не создать свой план?",
+  emptyCity: "В городе {city} пока нет планов. Станьте первым.",
+  makeFirst: "Создать первый план",
+  plansIn: "Планы: {city}", change: "сменить",
+  browse: "Обзор", host: "Создать", mine: "Мои планы",
+  back: "← Назад к доске",
+  whereTitle: "Где вы?",
+  whereIntro: "На доске только планы там, где вы находитесь. Меняйте город, когда путешествуете или переезжаете.",
+  useLoc: "Определить моё место", typeCity: "Или введите любой город", cityPh: "Берлин, Торонто, Керала…",
+  plansN: { one: "{n} план", few: "{n} плана", many: "{n} планов", other: "{n} планов" },
+  useCity: "Выбрать: {city}", anyCity: "подойдёт любой город",
+  showing: "Показаны планы: {city}",
+  geo: "В этом превью нельзя определить местоположение. Выберите город ниже.",
+  hostingThis: "Вы организуете это", going: "Вы идёте", full: "Мест нет", join: "Я с вами", cancel: "Отменить моё место",
+  rWhen: "Когда", rWhere: "Где", rHost: "Организатор", rSpots: "Места",
+  noDetails: "Подробностей пока нет.", yourNote: "Ваша заметка", fromName: "От: {name}", inOf: "Записано {a} из {b}",
+  leftN: "Осталось {n}", noneLeft: "Мест нет",
+  spots: { one: "Осталось {n} место", few: "Осталось {n} места", many: "Осталось {n} мест", other: "Осталось {n} мест" },
+  hostedBy: "Организатор: {name}", you: "вы",
+  makePlan: "Создать план", hostIntro: "Расскажите, чем займётесь и кого хотите видеть. План появится в городе {city}.",
+  fPlan: "Какой план?", fPlanPh: "Кофе, прогулка, кино — что угодно", fDate: "Дата", fTime: "Время", fPlace: "Место", fPlacePh: "Район или заведение", fPeople: "Людей", fMore: "Расскажите подробнее", fMorePh: "Кого вы хотите встретить?", post: "Опубликовать план",
+  pvTitle: "Ваш план", pvPlace: "Где-то в городе {city}",
+  youGoing: "Вы идёте", youHosting: "Вы организуете", nothingYet: "Пока ничего. Выберите билет на доске.", notPosted: "Вы ещё не публиковали планов.",
+  tCancelled: "Место отменено", tIn: "Вы записаны. До встречи!", tPosted: "План опубликован. Жители города {city} уже могут присоединиться.",
+  stGoing: "Иду", stHosting: "Организую", lang: "Язык"
+},
+fi: {
+  search: "Hae suunnitelmia tai paikkoja…",
+  aIn: "Kirjaudu sisään", aUp: "Luo tili", aEmail: "Sähköposti", aPass: "Salasana (vähintään 6 merkkiä)", aName: "Nimesi", aOut: "Kirjaudu ulos", aToUp: "Uusi täällä? Luo tili", aToIn: "Onko sinulla jo tili? Kirjaudu sisään", aNeed: "Kirjaudu ensin sisään", aErr: "Se ei onnistunut. Tarkista tiedot ja yritä uudelleen.", aCheck: "Vahvista tilisi sähköpostista ja kirjaudu sitten sisään.",
+  delSure: "Kyllä, poista", delNo: "Säilytä", tDeleted: "Suunnitelma poistettu",
+  emailPh: "Ystävien sähköpostiosoitteet pilkulla erotettuna", sendInvite: "Lähetä kutsu sähköpostilla", badEmail: "Tarkista sähköpostiosoitteet.", copyMsg: "Kopioi viesti", mailNote: "Avaa sähköpostisovelluksesi. Gather ei lähetä viestiä itse.",
+  invite: "Kutsu ihmisiä", copyLink: "Kopioi linkki", copied: "Linkki kopioitu", inviteMsg: "Tule mukaan: {title}",
+  editPlan: "Muokkaa tätä suunnitelmaa", editTitle: "Muokkaa suunnitelmaasi", saveChanges: "Tallenna muutokset", tSaved: "Muutokset tallennettu",
+  findMaps: "Etsi Google Mapsista", pasteLink: "Liitä Google Maps -linkki tai koordinaatit", pinOk: "Sijainti tallennettu. Se näkyy kartalla.", pinBad: "Linkistä ei löytynyt sijaintia. Avaa paikka Google Mapsissa, kopioi linkki osoitepalkista ja liitä tähän.",
+  someone: "Joku", delPlan: "Poista tämä suunnitelma", tErr: "Tallennus epäonnistui. Yritä uudelleen.",
+  viewList: "Lista", viewMap: "Kartta", mapNote: "Prototyypin kartta: vain nastat, ei katuja.", openMaps: "Avaa Kartoissa", mapEmpty: "Kartalla ei ole näytettävää.",
+  tagline: "Löydä oma porukkasi.",
+  invites: { one: "{n} kutsu on vielä auki", other: "{n} kutsua on vielä auki" },
+  proto: "Prototyyppi. Vain esimerkkisuunnitelmia. Mitään ei tallenneta tai lähetetä.",
+  anytime: "Milloin vain", today: "Tänään", tomorrow: "Huomenna", weekend: "Tänä viikonloppuna",
+  emptyDay: "Tähän ei ole vielä mitään. Tee itse suunnitelma!",
+  emptyCity: "Kaupungissa {city} ei ole vielä suunnitelmia. Ole ensimmäinen.",
+  makeFirst: "Tee ensimmäinen suunnitelma",
+  plansIn: "Suunnitelmat: {city}", change: "vaihda",
+  browse: "Selaa", host: "Järjestä", mine: "Omat suunnitelmat",
+  back: "← Takaisin ilmoitustaululle",
+  whereTitle: "Missä olet?",
+  whereIntro: "Taululla näkyvät vain sijaintisi suunnitelmat. Vaihda sijaintia, kun matkustat tai muutat.",
+  useLoc: "Käytä sijaintiani", typeCity: "Tai kirjoita mikä tahansa kaupunki", cityPh: "Berliini, Toronto, Kerala…",
+  plansN: { one: "{n} suunnitelma", other: "{n} suunnitelmaa" },
+  useCity: "Käytä: {city}", anyCity: "mikä tahansa kaupunki käy",
+  showing: "Näytetään suunnitelmat: {city}",
+  geo: "Tämä esikatselu ei voi lukea sijaintiasi. Valitse kaupunki alta.",
+  hostingThis: "Järjestät tämän", going: "Olet tulossa", full: "Täynnä", join: "Mukaan", cancel: "Peru paikkani",
+  rWhen: "Milloin", rWhere: "Missä", rHost: "Järjestäjä", rSpots: "Paikat",
+  noDetails: "Ei vielä tietoja.", yourNote: "Sinun viestisi", fromName: "Lähettäjä: {name}", inOf: "{a}/{b} mukana",
+  leftN: "{n} vapaana", noneLeft: "Ei vapaita paikkoja",
+  spots: { one: "{n} paikka vapaana", other: "{n} paikkaa vapaana" },
+  hostedBy: "Järjestäjä: {name}", you: "sinä",
+  makePlan: "Tee suunnitelma", hostIntro: "Kerro, mitä aiot tehdä ja ketä haluaisit mukaan. Se ilmestyy kaupunkiin {city}.",
+  fPlan: "Mikä on suunnitelma?", fPlanPh: "Kahvi, kävely, elokuva, mitä vain", fDate: "Päivä", fTime: "Aika", fPlace: "Paikka", fPlacePh: "Alue tai paikka", fPeople: "Ihmisiä", fMore: "Kerro lisää", fMorePh: "Ketä toivot tapaavasi?", post: "Julkaise suunnitelmani",
+  pvTitle: "Suunnitelmasi", pvPlace: "Jossain kaupungissa {city}",
+  youGoing: "Olet tulossa", youHosting: "Järjestät", nothingYet: "Ei vielä mitään. Valitse lippu taululta.", notPosted: "Et ole vielä julkaissut suunnitelmaa.",
+  tCancelled: "Paikka peruttu", tIn: "Olet mukana. Nähdään!", tPosted: "Suunnitelma julkaistu. Kaupungin {city} ihmiset voivat nyt liittyä.",
+  stGoing: "Tulossa", stHosting: "Järjestän", lang: "Kieli"
+},
+sv: {
+  search: "Sök planer eller platser…",
+  aIn: "Logga in", aUp: "Skapa konto", aEmail: "E-post", aPass: "Lösenord (minst 6 tecken)", aName: "Ditt namn", aOut: "Logga ut", aToUp: "Ny här? Skapa ett konto", aToIn: "Har du redan ett konto? Logga in", aNeed: "Logga in först", aErr: "Det gick inte. Kontrollera uppgifterna och försök igen.", aCheck: "Bekräfta ditt konto via e-posten och logga sedan in.",
+  delSure: "Ja, ta bort", delNo: "Behåll", tDeleted: "Planen borttagen",
+  emailPh: "Vännernas e-postadresser, separerade med komma", sendInvite: "Bjud in via e-post", badEmail: "Kontrollera e-postadresserna.", copyMsg: "Kopiera meddelande", mailNote: "Öppnar din e-postapp. Gather skickar inte mejlet själv.",
+  invite: "Bjud in folk", copyLink: "Kopiera länk", copied: "Länk kopierad", inviteMsg: "Häng med: {title}",
+  editPlan: "Redigera planen", editTitle: "Redigera din plan", saveChanges: "Spara ändringar", tSaved: "Ändringar sparade",
+  findMaps: "Hitta på Google Maps", pasteLink: "Klistra in Google Maps-länk eller koordinater", pinOk: "Platsen sparad. Den visas på kartan.", pinBad: "Ingen plats hittades i länken. Öppna platsen i Google Maps, kopiera länken från adressfältet och klistra in här.",
+  someone: "Någon", delPlan: "Ta bort planen", tErr: "Kunde inte spara. Försök igen.",
+  viewList: "Lista", viewMap: "Karta", mapNote: "Prototypkarta: bara nålar, inga gator.", openMaps: "Öppna i Kartor", mapEmpty: "Inget att visa på kartan.",
+  tagline: "Hitta ditt gäng.",
+  invites: { one: "{n} inbjudan är fortfarande öppen", other: "{n} inbjudningar är fortfarande öppna" },
+  proto: "Prototyp. Bara exempelplaner. Inget sparas eller skickas.",
+  anytime: "När som helst", today: "Idag", tomorrow: "Imorgon", weekend: "Den här helgen",
+  emptyDay: "Inget här ännu. Gör en egen plan!",
+  emptyCity: "Inga planer i {city} ännu. Bli den första.",
+  makeFirst: "Gör den första planen",
+  plansIn: "Planer i {city}", change: "ändra",
+  browse: "Utforska", host: "Skapa", mine: "Mina planer",
+  back: "← Tillbaka till anslagstavlan",
+  whereTitle: "Var är du?",
+  whereIntro: "Tavlan visar bara planer där du är. Ändra när du reser eller flyttar.",
+  useLoc: "Använd min plats", typeCity: "Eller skriv vilken stad som helst", cityPh: "Berlin, Toronto, Kerala…",
+  plansN: { one: "{n} plan", other: "{n} planer" },
+  useCity: "Använd {city}", anyCity: "vilken stad som helst går bra",
+  showing: "Visar planer i {city}",
+  geo: "Den här förhandsvisningen kan inte läsa din plats. Välj en stad nedan.",
+  hostingThis: "Du är värd för det här", going: "Du kommer", full: "Fullt", join: "Jag hänger på", cancel: "Avboka min plats",
+  rWhen: "När", rWhere: "Var", rHost: "Värd", rSpots: "Platser",
+  noDetails: "Inga detaljer ännu.", yourNote: "Din anteckning", fromName: "Från {name}", inOf: "{a} av {b} kommer",
+  leftN: "{n} kvar", noneLeft: "Inga kvar",
+  spots: { one: "{n} plats kvar", other: "{n} platser kvar" },
+  hostedBy: "Värd: {name}", you: "du",
+  makePlan: "Gör en plan", hostIntro: "Berätta vad du ska göra och vem du vill ha med. Den läggs upp i {city}.",
+  fPlan: "Vad är planen?", fPlanPh: "Kaffe, en promenad, en film, vad som helst", fDate: "Datum", fTime: "Tid", fPlace: "Plats", fPlacePh: "Område eller ställe", fPeople: "Personer", fMore: "Berätta mer", fMorePh: "Vem hoppas du träffa?", post: "Publicera min plan",
+  pvTitle: "Din plan", pvPlace: "Någonstans i {city}",
+  youGoing: "Du kommer", youHosting: "Du är värd", nothingYet: "Inget ännu. Välj en biljett på tavlan.", notPosted: "Du har inte publicerat någon plan ännu.",
+  tCancelled: "Platsen avbokad", tIn: "Du är med. Vi ses!", tPosted: "Planen är publicerad. Folk i {city} kan gå med nu.",
+  stGoing: "Kommer", stHosting: "Värd", lang: "Språk"
+},
+de: {
+  search: "Pläne oder Orte suchen…",
+  aIn: "Anmelden", aUp: "Konto erstellen", aEmail: "E-Mail", aPass: "Passwort (mind. 6 Zeichen)", aName: "Dein Name", aOut: "Abmelden", aToUp: "Neu hier? Konto erstellen", aToIn: "Schon ein Konto? Anmelden", aNeed: "Bitte zuerst anmelden", aErr: "Das hat nicht geklappt. Prüfe deine Angaben und versuche es erneut.", aCheck: "Bestätige dein Konto per E-Mail und melde dich dann an.",
+  delSure: "Ja, löschen", delNo: "Behalten", tDeleted: "Plan gelöscht",
+  emailPh: "E-Mail-Adressen deiner Freunde, durch Komma getrennt", sendInvite: "Per E-Mail einladen", badEmail: "Bitte prüfe die E-Mail-Adressen.", copyMsg: "Nachricht kopieren", mailNote: "Öffnet deine E-Mail-App. Gather versendet die E-Mail nicht selbst.",
+  invite: "Leute einladen", copyLink: "Link kopieren", copied: "Link kopiert", inviteMsg: "Komm mit: {title}",
+  editPlan: "Plan bearbeiten", editTitle: "Deinen Plan bearbeiten", saveChanges: "Änderungen speichern", tSaved: "Änderungen gespeichert",
+  findMaps: "In Google Maps finden", pasteLink: "Google-Maps-Link oder Koordinaten einfügen", pinOk: "Ort gespeichert. Er erscheint auf der Karte.", pinBad: "Im Link wurde kein Ort gefunden. Öffne den Ort in Google Maps, kopiere den Link aus der Adressleiste und füge ihn hier ein.",
+  someone: "Jemand", delPlan: "Plan löschen", tErr: "Speichern fehlgeschlagen. Versuch es noch einmal.",
+  viewList: "Liste", viewMap: "Karte", mapNote: "Prototyp-Karte: nur Pins, keine Straßen.", openMaps: "In Karten öffnen", mapEmpty: "Keine Pläne für die Karte.",
+  tagline: "Finde deine Leute.",
+  invites: { one: "{n} Einladung ist noch offen", other: "{n} Einladungen sind noch offen" },
+  proto: "Prototyp. Nur Beispielpläne. Nichts wird gespeichert oder gesendet.",
+  anytime: "Jederzeit", today: "Heute", tomorrow: "Morgen", weekend: "Dieses Wochenende",
+  emptyDay: "Dafür gibt es noch nichts. Mach doch selbst einen Plan!",
+  emptyCity: "In {city} gibt es noch keine Pläne. Sei die erste Person, die einen postet.",
+  makeFirst: "Ersten Plan erstellen",
+  plansIn: "Pläne in {city}", change: "ändern",
+  browse: "Entdecken", host: "Erstellen", mine: "Meine Pläne",
+  back: "← Zurück zum Brett",
+  whereTitle: "Wo bist du?",
+  whereIntro: "Das Brett zeigt nur Pläne an deinem Ort. Ändere ihn, wenn du reist oder umziehst.",
+  useLoc: "Meinen Standort verwenden", typeCity: "Oder gib eine beliebige Stadt ein", cityPh: "Berlin, Toronto, Kerala…",
+  plansN: { one: "{n} Plan", other: "{n} Pläne" },
+  useCity: "{city} verwenden", anyCity: "jede Stadt geht",
+  showing: "Zeige Pläne in {city}",
+  geo: "Diese Vorschau kann deinen Standort nicht lesen. Wähle unten eine Stadt.",
+  hostingThis: "Du veranstaltest das", going: "Du bist dabei", full: "Voll", join: "Ich bin dabei", cancel: "Meinen Platz absagen",
+  rWhen: "Wann", rWhere: "Wo", rHost: "Gastgeber", rSpots: "Plätze",
+  noDetails: "Noch keine Details.", yourNote: "Deine Notiz", fromName: "Von {name}", inOf: "{a} von {b} dabei",
+  leftN: "{n} frei", noneLeft: "Nichts mehr frei",
+  spots: { one: "{n} Platz frei", other: "{n} Plätze frei" },
+  hostedBy: "Gastgeber: {name}", you: "du",
+  makePlan: "Plan erstellen", hostIntro: "Sag, was du vorhast und wen du dabeihaben möchtest. Er erscheint in {city}.",
+  fPlan: "Was ist der Plan?", fPlanPh: "Kaffee, ein Spaziergang, ein Film, alles", fDate: "Datum", fTime: "Uhrzeit", fPlace: "Ort", fPlacePh: "Gegend oder Lokal", fPeople: "Personen", fMore: "Erzähl mehr", fMorePh: "Wen möchtest du treffen?", post: "Meinen Plan posten",
+  pvTitle: "Dein Plan", pvPlace: "Irgendwo in {city}",
+  youGoing: "Du bist dabei", youHosting: "Du veranstaltest", nothingYet: "Noch nichts. Such dir ein Ticket am Brett aus.", notPosted: "Du hast noch keinen Plan gepostet.",
+  tCancelled: "Platz abgesagt", tIn: "Du bist dabei. Bis bald!", tPosted: "Plan gepostet. Leute in {city} können jetzt mitmachen.",
+  stGoing: "Dabei", stHosting: "Gastgeber", lang: "Sprache"
+},
+fr: {
+  search: "Rechercher des plans ou des lieux…",
+  aIn: "Se connecter", aUp: "Créer un compte", aEmail: "E-mail", aPass: "Mot de passe (6 caractères min.)", aName: "Votre nom", aOut: "Se déconnecter", aToUp: "Nouveau ? Créez un compte", aToIn: "Déjà un compte ? Se connecter", aNeed: "Connectez-vous d'abord", aErr: "Ça n'a pas marché. Vérifiez vos informations et réessayez.", aCheck: "Confirmez votre compte par e-mail, puis connectez-vous.",
+  delSure: "Oui, supprimer", delNo: "Garder", tDeleted: "Plan supprimé",
+  emailPh: "Adresses e-mail des amis, séparées par des virgules", sendInvite: "Inviter par e-mail", badEmail: "Vérifiez les adresses e-mail.", copyMsg: "Copier le message", mailNote: "Ouvre votre application e-mail. Gather n'envoie pas l'e-mail lui-même.",
+  invite: "Inviter des gens", copyLink: "Copier le lien", copied: "Lien copié", inviteMsg: "Rejoins-moi : {title}",
+  editPlan: "Modifier ce plan", editTitle: "Modifier votre plan", saveChanges: "Enregistrer les modifications", tSaved: "Modifications enregistrées",
+  findMaps: "Trouver sur Google Maps", pasteLink: "Collez le lien Google Maps ou les coordonnées", pinOk: "Lieu enregistré. Il apparaîtra sur la carte.", pinBad: "Aucun lieu dans ce lien. Ouvrez le lieu dans Google Maps, copiez le lien de la barre d'adresse et collez-le ici.",
+  someone: "Quelqu'un", delPlan: "Supprimer ce plan", tErr: "Échec de l'enregistrement. Réessayez.",
+  viewList: "Liste", viewMap: "Carte", mapNote: "Carte du prototype : épingles seulement, pas de rues.", openMaps: "Ouvrir dans Plans", mapEmpty: "Aucun plan à afficher sur la carte.",
+  tagline: "Trouve ta bande.",
+  invites: { one: "{n} invitation encore ouverte", other: "{n} invitations encore ouvertes" },
+  proto: "Prototype. Plans d'exemple uniquement. Rien n'est enregistré ni envoyé.",
+  anytime: "Quand vous voulez", today: "Aujourd'hui", tomorrow: "Demain", weekend: "Ce week-end",
+  emptyDay: "Rien pour l'instant. Pourquoi ne pas créer un plan vous-même ?",
+  emptyCity: "Aucun plan à {city} pour l'instant. Soyez le premier à en publier un.",
+  makeFirst: "Créer le premier plan",
+  plansIn: "Plans à {city}", change: "changer",
+  browse: "Explorer", host: "Créer", mine: "Mes plans",
+  back: "← Retour au tableau",
+  whereTitle: "Où êtes-vous ?",
+  whereIntro: "Le tableau n'affiche que les plans de l'endroit où vous êtes. Changez-le quand vous voyagez ou déménagez.",
+  useLoc: "Utiliser ma position", typeCity: "Ou saisissez n'importe quelle ville", cityPh: "Berlin, Toronto, Kerala…",
+  plansN: { one: "{n} plan", other: "{n} plans" },
+  useCity: "Utiliser {city}", anyCity: "toutes les villes marchent",
+  showing: "Plans affichés : {city}",
+  geo: "Cet aperçu ne peut pas lire votre position. Choisissez une ville ci-dessous.",
+  hostingThis: "Vous organisez ceci", going: "Vous y allez", full: "Complet", join: "Je viens", cancel: "Annuler ma place",
+  rWhen: "Quand", rWhere: "Où", rHost: "Hôte", rSpots: "Places",
+  noDetails: "Pas encore de détails.", yourNote: "Votre note", fromName: "De la part de {name}", inOf: "{a} sur {b} inscrits",
+  leftN: "{n} restantes", noneLeft: "Plus de places",
+  spots: { one: "{n} place restante", other: "{n} places restantes" },
+  hostedBy: "Organisé par {name}", you: "vous",
+  makePlan: "Créer un plan", hostIntro: "Dites ce que vous prévoyez et qui vous aimeriez inviter. Il sera publié à {city}.",
+  fPlan: "Quel est le plan ?", fPlanPh: "Café, balade, film, ce que vous voulez", fDate: "Date", fTime: "Heure", fPlace: "Lieu", fPlacePh: "Quartier ou adresse", fPeople: "Personnes", fMore: "Dites-en plus", fMorePh: "Qui espérez-vous rencontrer ?", post: "Publier mon plan",
+  pvTitle: "Votre plan", pvPlace: "Quelque part à {city}",
+  youGoing: "Vous y allez", youHosting: "Vous organisez", nothingYet: "Rien pour l'instant. Choisissez un ticket sur le tableau.", notPosted: "Vous n'avez pas encore publié de plan.",
+  tCancelled: "Place annulée", tIn: "C'est noté. À bientôt !", tPosted: "Plan publié. Les habitants de {city} peuvent maintenant rejoindre.",
+  stGoing: "Présent", stHosting: "Hôte", lang: "Langue"
+},
+es: {
+  search: "Buscar planes o lugares…",
+  aIn: "Iniciar sesión", aUp: "Crear cuenta", aEmail: "Correo electrónico", aPass: "Contraseña (mín. 6 caracteres)", aName: "Tu nombre", aOut: "Cerrar sesión", aToUp: "¿Nuevo? Crea una cuenta", aToIn: "¿Ya tienes cuenta? Inicia sesión", aNeed: "Inicia sesión primero", aErr: "No funcionó. Revisa tus datos e inténtalo de nuevo.", aCheck: "Confirma tu cuenta por correo y luego inicia sesión.",
+  delSure: "Sí, eliminar", delNo: "Conservar", tDeleted: "Plan eliminado",
+  emailPh: "Correos de tus amigos, separados por comas", sendInvite: "Invitar por correo", badEmail: "Revisa las direcciones de correo.", copyMsg: "Copiar mensaje", mailNote: "Abre tu app de correo. Gather no envía el correo por sí mismo.",
+  invite: "Invitar a gente", copyLink: "Copiar enlace", copied: "Enlace copiado", inviteMsg: "Únete: {title}",
+  editPlan: "Editar este plan", editTitle: "Editar tu plan", saveChanges: "Guardar cambios", tSaved: "Cambios guardados",
+  findMaps: "Buscar en Google Maps", pasteLink: "Pega el enlace de Google Maps o las coordenadas", pinOk: "Ubicación guardada. Aparecerá en el mapa.", pinBad: "No se encontró ubicación en ese enlace. Abre el lugar en Google Maps, copia el enlace de la barra de direcciones y pégalo aquí.",
+  someone: "Alguien", delPlan: "Eliminar este plan", tErr: "No se pudo guardar. Inténtalo de nuevo.",
+  viewList: "Lista", viewMap: "Mapa", mapNote: "Mapa del prototipo: solo chinchetas, sin calles.", openMaps: "Abrir en Mapas", mapEmpty: "No hay planes que mostrar en el mapa.",
+  tagline: "Encuentra a tu gente.",
+  invites: { one: "{n} invitación sigue abierta", other: "{n} invitaciones siguen abiertas" },
+  proto: "Prototipo. Solo planes de ejemplo. No se guarda ni se envía nada.",
+  anytime: "Cuando sea", today: "Hoy", tomorrow: "Mañana", weekend: "Este fin de semana",
+  emptyDay: "Todavía no hay nada. ¿Por qué no creas tú un plan?",
+  emptyCity: "Aún no hay planes en {city}. Sé la primera persona en publicar uno.",
+  makeFirst: "Crear el primer plan",
+  plansIn: "Planes en {city}", change: "cambiar",
+  browse: "Explorar", host: "Crear", mine: "Mis planes",
+  back: "← Volver al tablón",
+  whereTitle: "¿Dónde estás?",
+  whereIntro: "El tablón solo muestra planes de donde estás. Cámbialo cuando viajes o te mudes.",
+  useLoc: "Usar mi ubicación", typeCity: "O escribe cualquier ciudad", cityPh: "Berlín, Toronto, Kerala…",
+  plansN: { one: "{n} plan", other: "{n} planes" },
+  useCity: "Usar {city}", anyCity: "vale cualquier ciudad",
+  showing: "Mostrando planes en {city}",
+  geo: "Esta vista previa no puede leer tu ubicación. Elige una ciudad abajo.",
+  hostingThis: "Tú organizas esto", going: "Vas a ir", full: "Completo", join: "Me apunto", cancel: "Cancelar mi plaza",
+  rWhen: "Cuándo", rWhere: "Dónde", rHost: "Anfitrión", rSpots: "Plazas",
+  noDetails: "Aún no hay detalles.", yourNote: "Tu nota", fromName: "De {name}", inOf: "{a} de {b} apuntados",
+  leftN: "Quedan {n}", noneLeft: "No quedan",
+  spots: { one: "Queda {n} plaza", other: "Quedan {n} plazas" },
+  hostedBy: "Organiza {name}", you: "tú",
+  makePlan: "Crear un plan", hostIntro: "Cuenta qué vas a hacer y a quién te gustaría invitar. Se publicará en {city}.",
+  fPlan: "¿Cuál es el plan?", fPlanPh: "Un café, un paseo, una peli, lo que sea", fDate: "Fecha", fTime: "Hora", fPlace: "Lugar", fPlacePh: "Zona o local", fPeople: "Personas", fMore: "Cuéntanos más", fMorePh: "¿A quién esperas conocer?", post: "Publicar mi plan",
+  pvTitle: "Tu plan", pvPlace: "En algún lugar de {city}",
+  youGoing: "Vas a ir", youHosting: "Tú organizas", nothingYet: "Todavía nada. Elige un ticket en el tablón.", notPosted: "Aún no has publicado ningún plan.",
+  tCancelled: "Plaza cancelada", tIn: "Estás apuntado. ¡Nos vemos!", tPosted: "Plan publicado. La gente de {city} ya puede unirse.",
+  stGoing: "Voy", stHosting: "Anfitrión", lang: "Idioma"
+},
+it: {
+  search: "Cerca piani o luoghi…",
+  aIn: "Accedi", aUp: "Crea account", aEmail: "Email", aPass: "Password (min. 6 caratteri)", aName: "Il tuo nome", aOut: "Esci", aToUp: "Sei nuovo? Crea un account", aToIn: "Hai già un account? Accedi", aNeed: "Accedi prima", aErr: "Non ha funzionato. Controlla i dati e riprova.", aCheck: "Conferma il tuo account via email, poi accedi.",
+  delSure: "Sì, elimina", delNo: "Tienilo", tDeleted: "Piano eliminato",
+  emailPh: "Email degli amici, separate da virgole", sendInvite: "Invita via email", badEmail: "Controlla gli indirizzi email.", copyMsg: "Copia il messaggio", mailNote: "Apre la tua app di posta. Gather non invia l'email da sé.",
+  invite: "Invita persone", copyLink: "Copia il link", copied: "Link copiato", inviteMsg: "Unisciti: {title}",
+  editPlan: "Modifica questo piano", editTitle: "Modifica il tuo piano", saveChanges: "Salva le modifiche", tSaved: "Modifiche salvate",
+  findMaps: "Trova su Google Maps", pasteLink: "Incolla il link di Google Maps o le coordinate", pinOk: "Posizione salvata. Comparirà sulla mappa.", pinBad: "Nessuna posizione nel link. Apri il luogo in Google Maps, copia il link dalla barra degli indirizzi e incollalo qui.",
+  someone: "Qualcuno", delPlan: "Elimina questo piano", tErr: "Salvataggio non riuscito. Riprova.",
+  viewList: "Elenco", viewMap: "Mappa", mapNote: "Mappa del prototipo: solo segnaposto, niente strade.", openMaps: "Apri in Mappe", mapEmpty: "Nessun piano da mostrare sulla mappa.",
+  tagline: "Trova la tua gente.",
+  invites: { one: "{n} invito ancora aperto", other: "{n} inviti ancora aperti" },
+  proto: "Prototipo. Solo piani di esempio. Nulla viene salvato o inviato.",
+  anytime: "Quando vuoi", today: "Oggi", tomorrow: "Domani", weekend: "Questo weekend",
+  emptyDay: "Ancora niente qui. Perché non crei tu un piano?",
+  emptyCity: "Nessun piano a {city} per ora. Sii il primo a pubblicarne uno.",
+  makeFirst: "Crea il primo piano",
+  plansIn: "Piani a {city}", change: "cambia",
+  browse: "Esplora", host: "Crea", mine: "I miei piani",
+  back: "← Torna alla bacheca",
+  whereTitle: "Dove sei?",
+  whereIntro: "La bacheca mostra solo i piani di dove ti trovi. Cambialo quando viaggi o ti trasferisci.",
+  useLoc: "Usa la mia posizione", typeCity: "Oppure scrivi una città qualsiasi", cityPh: "Berlino, Toronto, Kerala…",
+  plansN: { one: "{n} piano", other: "{n} piani" },
+  useCity: "Usa {city}", anyCity: "va bene qualsiasi città",
+  showing: "Piani mostrati: {city}",
+  geo: "Questa anteprima non può leggere la tua posizione. Scegli una città qui sotto.",
+  hostingThis: "Lo organizzi tu", going: "Ci vai", full: "Al completo", join: "Ci sono", cancel: "Annulla il mio posto",
+  rWhen: "Quando", rWhere: "Dove", rHost: "Organizzatore", rSpots: "Posti",
+  noDetails: "Ancora nessun dettaglio.", yourNote: "La tua nota", fromName: "Da {name}", inOf: "{a} su {b} iscritti",
+  leftN: "{n} liberi", noneLeft: "Nessun posto libero",
+  spots: { one: "{n} posto libero", other: "{n} posti liberi" },
+  hostedBy: "Organizza {name}", you: "tu",
+  makePlan: "Crea un piano", hostIntro: "Racconta cosa farai e chi vorresti con te. Verrà pubblicato a {city}.",
+  fPlan: "Qual è il piano?", fPlanPh: "Un caffè, una passeggiata, un film, qualsiasi cosa", fDate: "Data", fTime: "Ora", fPlace: "Luogo", fPlacePh: "Zona o locale", fPeople: "Persone", fMore: "Racconta di più", fMorePh: "Chi speri di incontrare?", post: "Pubblica il mio piano",
+  pvTitle: "Il tuo piano", pvPlace: "Da qualche parte a {city}",
+  youGoing: "Ci vai", youHosting: "Organizzi tu", nothingYet: "Ancora niente. Scegli un biglietto dalla bacheca.", notPosted: "Non hai ancora pubblicato nessun piano.",
+  tCancelled: "Posto annullato", tIn: "Sei dentro. A presto!", tPosted: "Piano pubblicato. Le persone a {city} possono unirsi ora.",
+  stGoing: "Ci sono", stHosting: "Organizzo", lang: "Lingua"
+},
+pt: {
+  search: "Buscar planos ou lugares…",
+  aIn: "Entrar", aUp: "Criar conta", aEmail: "E-mail", aPass: "Palavra-passe (mín. 6 caracteres)", aName: "O seu nome", aOut: "Sair", aToUp: "Novo aqui? Crie uma conta", aToIn: "Já tem conta? Entrar", aNeed: "Entre primeiro", aErr: "Não funcionou. Verifique os dados e tente de novo.", aCheck: "Confirme a sua conta por e-mail e depois entre.",
+  delSure: "Sim, excluir", delNo: "Manter", tDeleted: "Plano excluído",
+  emailPh: "E-mails dos amigos, separados por vírgulas", sendInvite: "Convidar por e-mail", badEmail: "Confira os endereços de e-mail.", copyMsg: "Copiar mensagem", mailNote: "Abre seu app de e-mail. O Gather não envia o e-mail sozinho.",
+  invite: "Convidar pessoas", copyLink: "Copiar link", copied: "Link copiado", inviteMsg: "Venha comigo: {title}",
+  editPlan: "Editar este plano", editTitle: "Editar seu plano", saveChanges: "Salvar alterações", tSaved: "Alterações salvas",
+  findMaps: "Encontrar no Google Maps", pasteLink: "Cole o link do Google Maps ou as coordenadas", pinOk: "Local salvo. Ele vai aparecer no mapa.", pinBad: "Nenhum local encontrado nesse link. Abra o lugar no Google Maps, copie o link da barra de endereço e cole aqui.",
+  someone: "Alguém", delPlan: "Excluir este plano", tErr: "Não foi possível salvar. Tente de novo.",
+  viewList: "Lista", viewMap: "Mapa", mapNote: "Mapa do protótipo: só marcadores, sem ruas.", openMaps: "Abrir no Mapas", mapEmpty: "Nenhum plano para mostrar no mapa.",
+  tagline: "Encontre a sua turma.",
+  invites: { one: "{n} convite ainda aberto", other: "{n} convites ainda abertos" },
+  proto: "Protótipo. Apenas planos de exemplo. Nada é salvo ou enviado.",
+  anytime: "Qualquer hora", today: "Hoje", tomorrow: "Amanhã", weekend: "Neste fim de semana",
+  emptyDay: "Ainda não há nada. Que tal criar um plano você mesmo?",
+  emptyCity: "Ainda não há planos em {city}. Seja o primeiro a publicar um.",
+  makeFirst: "Criar o primeiro plano",
+  plansIn: "Planos em {city}", change: "mudar",
+  browse: "Explorar", host: "Criar", mine: "Meus planos",
+  back: "← Voltar ao mural",
+  whereTitle: "Onde você está?",
+  whereIntro: "O mural mostra só os planos de onde você está. Mude quando viajar ou se mudar.",
+  useLoc: "Usar minha localização", typeCity: "Ou digite qualquer cidade", cityPh: "Berlim, Toronto, Kerala…",
+  plansN: { one: "{n} plano", other: "{n} planos" },
+  useCity: "Usar {city}", anyCity: "qualquer cidade serve",
+  showing: "Mostrando planos em {city}",
+  geo: "Esta prévia não consegue ler sua localização. Escolha uma cidade abaixo.",
+  hostingThis: "Você organiza este plano", going: "Você vai", full: "Lotado", join: "Eu vou", cancel: "Cancelar minha vaga",
+  rWhen: "Quando", rWhere: "Onde", rHost: "Anfitrião", rSpots: "Vagas",
+  noDetails: "Ainda sem detalhes.", yourNote: "Sua nota", fromName: "De {name}", inOf: "{a} de {b} confirmados",
+  leftN: "{n} restantes", noneLeft: "Sem vagas",
+  spots: { one: "{n} vaga restante", other: "{n} vagas restantes" },
+  hostedBy: "Anfitrião: {name}", you: "você",
+  makePlan: "Criar um plano", hostIntro: "Conte o que vai fazer e quem gostaria de ter junto. Ele aparece em {city}.",
+  fPlan: "Qual é o plano?", fPlanPh: "Um café, uma caminhada, um filme, qualquer coisa", fDate: "Data", fTime: "Hora", fPlace: "Local", fPlacePh: "Bairro ou lugar", fPeople: "Pessoas", fMore: "Conte mais", fMorePh: "Quem você espera conhecer?", post: "Publicar meu plano",
+  pvTitle: "Seu plano", pvPlace: "Em algum lugar de {city}",
+  youGoing: "Você vai", youHosting: "Você organiza", nothingYet: "Nada ainda. Escolha um ingresso no mural.", notPosted: "Você ainda não publicou nenhum plano.",
+  tCancelled: "Vaga cancelada", tIn: "Você está dentro. Até lá!", tPosted: "Plano publicado. Pessoas em {city} já podem participar.",
+  stGoing: "Vou", stHosting: "Anfitrião", lang: "Idioma"
+},
+pl: {
+  search: "Szukaj planów lub miejsc…",
+  aIn: "Zaloguj się", aUp: "Utwórz konto", aEmail: "E-mail", aPass: "Hasło (min. 6 znaków)", aName: "Twoje imię", aOut: "Wyloguj się", aToUp: "Nowy tu? Utwórz konto", aToIn: "Masz już konto? Zaloguj się", aNeed: "Najpierw się zaloguj", aErr: "To nie zadziałało. Sprawdź dane i spróbuj ponownie.", aCheck: "Potwierdź konto w e-mailu, a potem się zaloguj.",
+  delSure: "Tak, usuń", delNo: "Zostaw", tDeleted: "Plan usunięty",
+  emailPh: "Adresy e-mail znajomych, oddzielone przecinkami", sendInvite: "Zaproś e-mailem", badEmail: "Sprawdź adresy e-mail.", copyMsg: "Kopiuj wiadomość", mailNote: "Otwiera Twoją aplikację pocztową. Gather sam nie wysyła e-maili.",
+  invite: "Zaproś ludzi", copyLink: "Kopiuj link", copied: "Link skopiowany", inviteMsg: "Dołącz: {title}",
+  editPlan: "Edytuj ten plan", editTitle: "Edytuj swój plan", saveChanges: "Zapisz zmiany", tSaved: "Zmiany zapisane",
+  findMaps: "Znajdź w Mapach Google", pasteLink: "Wklej link z Map Google lub współrzędne", pinOk: "Lokalizacja zapisana. Pojawi się na mapie.", pinBad: "Nie znaleziono lokalizacji w linku. Otwórz miejsce w Mapach Google, skopiuj link z paska adresu i wklej tutaj.",
+  someone: "Ktoś", delPlan: "Usuń ten plan", tErr: "Nie udało się zapisać. Spróbuj ponownie.",
+  viewList: "Lista", viewMap: "Mapa", mapNote: "Mapa prototypu: tylko pinezki, bez ulic.", openMaps: "Otwórz w Mapach", mapEmpty: "Brak planów do pokazania na mapie.",
+  tagline: "Znajdź swoich ludzi.",
+  invites: { one: "{n} zaproszenie wciąż otwarte", few: "{n} zaproszenia wciąż otwarte", many: "{n} zaproszeń wciąż otwartych", other: "{n} zaproszeń wciąż otwartych" },
+  proto: "Prototyp. Tylko przykładowe plany. Nic nie jest zapisywane ani wysyłane.",
+  anytime: "Kiedykolwiek", today: "Dziś", tomorrow: "Jutro", weekend: "W ten weekend",
+  emptyDay: "Na razie nic tu nie ma. Stwórz własny plan!",
+  emptyCity: "W mieście {city} nie ma jeszcze planów. Bądź pierwszą osobą, która coś doda.",
+  makeFirst: "Stwórz pierwszy plan",
+  plansIn: "Plany: {city}", change: "zmień",
+  browse: "Przeglądaj", host: "Stwórz", mine: "Moje plany",
+  back: "← Wróć do tablicy",
+  whereTitle: "Gdzie jesteś?",
+  whereIntro: "Tablica pokazuje tylko plany z miejsca, w którym jesteś. Zmień je, gdy podróżujesz lub się przeprowadzasz.",
+  useLoc: "Użyj mojej lokalizacji", typeCity: "Albo wpisz dowolne miasto", cityPh: "Berlin, Toronto, Kerala…",
+  plansN: { one: "{n} plan", few: "{n} plany", many: "{n} planów", other: "{n} planów" },
+  useCity: "Użyj: {city}", anyCity: "dowolne miasto",
+  showing: "Pokazuję plany: {city}",
+  geo: "Ten podgląd nie może odczytać twojej lokalizacji. Wybierz miasto poniżej.",
+  hostingThis: "Ty to organizujesz", going: "Idziesz", full: "Brak miejsc", join: "Jestem za", cancel: "Zrezygnuj z mojego miejsca",
+  rWhen: "Kiedy", rWhere: "Gdzie", rHost: "Organizator", rSpots: "Miejsca",
+  noDetails: "Brak szczegółów.", yourNote: "Twoja notatka", fromName: "Od: {name}", inOf: "Zapisanych: {a} z {b}",
+  leftN: "Zostało {n}", noneLeft: "Brak miejsc",
+  spots: { one: "Zostało {n} miejsce", few: "Zostały {n} miejsca", many: "Zostało {n} miejsc", other: "Zostało {n} miejsc" },
+  hostedBy: "Organizator: {name}", you: "ty",
+  makePlan: "Stwórz plan", hostIntro: "Napisz, co planujesz i kogo chcesz zaprosić. Plan pojawi się w mieście {city}.",
+  fPlan: "Jaki jest plan?", fPlanPh: "Kawa, spacer, film, cokolwiek", fDate: "Data", fTime: "Godzina", fPlace: "Miejsce", fPlacePh: "Okolica lub lokal", fPeople: "Osoby", fMore: "Opowiedz więcej", fMorePh: "Kogo chcesz poznać?", post: "Opublikuj mój plan",
+  pvTitle: "Twój plan", pvPlace: "Gdzieś w mieście {city}",
+  youGoing: "Idziesz", youHosting: "Organizujesz", nothingYet: "Na razie nic. Wybierz bilet z tablicy.", notPosted: "Nie opublikowano jeszcze żadnego planu.",
+  tCancelled: "Miejsce anulowane", tIn: "Zapisano. Do zobaczenia!", tPosted: "Plan opublikowany. Osoby z miasta {city} mogą już dołączać.",
+  stGoing: "Idę", stHosting: "Organizuję", lang: "Język"
+}
+};
+
+function detect() {
+  try { var saved = localStorage.getItem('kohtume-lang'); if (saved && I[saved]) return saved; } catch (err) {}
+  var prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+  for (var i = 0; i < prefs.length; i++) {
+    var c = String(prefs[i]).slice(0, 2).toLowerCase();
+    if (I[c]) return c;
+  }
+  return 'en';
+}
+var L = detect();
+function loc() { return L === 'en' ? 'en-GB' : L; }
+function t(key, v) {
+  v = v || {};
+  var s = I[L][key];
+  if (s === undefined) s = I.en[key];
+  if (s && typeof s === 'object') {
+    var cat = 'other';
+    try { cat = new Intl.PluralRules(L).select(v.n); } catch (err) {}
+    s = s[cat] || s.other;
+  }
+  return String(s).replace(/\{(\w+)\}/g, function (m, k) { return v[k] === undefined ? '' : v[k]; });
+}
+function regionName(r, fallback) {
+  try { return new Intl.DisplayNames([loc()], { type: 'region' }).of(r) || fallback; } catch (err) { return fallback; }
+}
+
+var CITIES = [
+  { n: 'Tallinn', r: 'EE', c: 'Estonia' }, { n: 'Helsinki', r: 'FI', c: 'Finland' }, { n: 'Kochi', r: 'IN', c: 'India' },
+  { n: 'Mumbai', r: 'IN', c: 'India' }, { n: 'London', r: 'GB', c: 'United Kingdom' }
+];
+var SAMPLES = [
+  { id: 1, city: 'Tallinn', title: 'Slow Saturday coffee, new in town?', time: '10:30', place: 'Telliskivi Creative City', host: 'Marta', cap: 6, going: 3, desc: 'A relaxed meet-up for people new to the city. No agenda, just talk. We will find a table near the entrance.' },
+  { id: 2, city: 'Tallinn', title: 'Winter walk around Kadriorg', time: '12:00', place: 'Kadriorg Park, main gate', host: 'Joonas', cap: 12, going: 7, desc: 'An easy 90 minute loop around the park and the palace. Dress warm. We finish with something hot to drink.' },
+  { id: 3, city: 'Tallinn', title: 'Lunch buddies for remote workers', time: '12:30', place: 'Rotermanni quarter', host: 'Anu', cap: 8, going: 8, desc: 'Meet people who work from laptops. Each person pays for their own food.' },
+  { id: 4, city: 'Tallinn', title: 'Spare couch for a traveller, 2 nights', time: '18:00', place: 'Kalamaja', host: 'Liis', cap: 1, going: 0, desc: 'A comfy couch in the living room of a wooden house, five minutes from Baltic station. Good for solo travellers.' },
+  { id: 5, city: 'Tallinn', title: 'Sunrise-ish walk at Pirita beach', time: '09:30', place: 'Pirita beach car park', host: 'Karl', cap: 10, going: 4, desc: 'Sunrise is late in December, so we walk once it is light. Flat path, about 5 km.' },
+  { id: 6, city: 'Tallinn', title: 'Kerala corner: chai and chat', time: '17:30', place: 'Old Town, near Viru Gate', host: 'Priya', cap: 8, going: 5, desc: 'A friendly evening for anyone who misses home food and talk. All are welcome.' },
+  { id: 7, city: 'Helsinki', title: 'Morning coffee by the harbour', time: '09:30', place: 'Kauppatori market square', host: 'Aino', cap: 6, going: 2, desc: 'Coffee, then a slow walk along the waterfront. Easy conversation, everyone welcome.' },
+  { id: 8, city: 'Helsinki', title: 'Seurasaari island loop', time: '11:00', place: 'Seurasaari bridge', host: 'Mikko', cap: 10, going: 6, desc: 'A quiet path around the island. Wear shoes that can handle mud.' },
+  { id: 9, city: 'Kochi', title: 'Chai and banana fry evening', time: '17:00', place: 'Fort Kochi, near the fishing nets', host: 'Anjali', cap: 8, going: 4, desc: 'Evening chai, hot snacks and a slow walk by the water.' },
+  { id: 10, city: 'Kochi', title: 'Sadya lunch for newcomers', time: '12:30', place: 'Ernakulam, MG Road', host: 'Rahul', cap: 10, going: 7, desc: 'A banana leaf lunch with people who have just moved to the city. Veg and non-veg tables.' },
+  { id: 11, city: 'Kochi', title: 'Backwater sunset walk', time: '17:45', place: 'Subhash Park', host: 'Divya', cap: 15, going: 9, desc: 'An easy walk along the backwaters as the light goes.' },
+  { id: 12, city: 'Mumbai', title: 'Marine Drive morning walk', time: '06:30', place: 'Nariman Point', host: 'Neha', cap: 12, going: 5, desc: 'Beat the heat. We walk to Girgaum Chowpatty and have chai after.' },
+  { id: 13, city: 'Mumbai', title: 'Vada pav and a chat', time: '13:00', place: 'Dadar station, west side', host: 'Sameer', cap: 6, going: 3, desc: 'A quick street food stop. Come hungry.' },
+  { id: 14, city: 'London', title: 'Coffee and books by the river', time: '10:30', place: 'Southbank Centre', host: 'Hannah', cap: 8, going: 3, desc: 'Bring a book or do not. Good coffee by the river and no pressure.' },
+  { id: 15, city: 'London', title: 'Spare couch for a traveller, 3 nights', time: '19:00', place: 'Walthamstow', host: 'Tom', cap: 1, going: 0, desc: 'A comfortable sofa bed in a shared flat, ten minutes from the tube.' }
+];
+var nextId = 20;
+var COORDS = { 1: [59.4398, 24.7270], 2: [59.4375, 24.7915], 3: [59.4409, 24.7650], 4: [59.4455, 24.7300], 5: [59.4683, 24.8275], 6: [59.4368, 24.7525], 7: [60.1674, 24.9526], 8: [60.1812, 24.8836], 9: [9.9657, 76.2420], 10: [9.9710, 76.2880], 11: [9.9857, 76.2778], 12: [18.9256, 72.8242], 13: [19.0178, 72.8429], 14: [51.5057, -0.1163], 15: [51.5830, -0.0200] };
+var CENTERS = { tallinn: [59.4370, 24.7536], helsinki: [60.1699, 24.9384], kochi: [9.9312, 76.2673], mumbai: [19.0760, 72.8777], london: [51.5074, -0.1278] };
+var PICK = null;
+function exactOf(e) { return COORDS[e.id] || (e.lat != null && e.lng != null ? [e.lat, e.lng] : null); }
+function mapsHref(e) { var ex = exactOf(e); return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ex ? ex[0] + ',' + ex[1] : e.place + ', ' + e.city); }
+function parseLL(str) {
+  str = String(str || '').trim(); if (!str) return null;
+  try { str = decodeURIComponent(str); } catch (err) {}
+  var m = str.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) || str.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || str.match(/[?&](?:q|query|ll|destination|center)=(-?\d+(?:\.\d+)?)[, ]+(-?\d+(?:\.\d+)?)/) || str.match(/^\s*(-?\d+\.\d+)\s*[,;\s]\s*(-?\d+\.\d+)\s*$/);
+  if (!m) return null;
+  var a = +m[1], b = +m[2];
+  return (Math.abs(a) <= 90 && Math.abs(b) <= 180) ? [a, b] : null;
+}
+function pointOf(e) {
+  if (COORDS[e.id]) return COORDS[e.id];
+  if (e.lat != null && e.lng != null) return [e.lat, e.lng];
+  var c = CENTERS[e.city.toLowerCase()];
+  if (!c) return null;
+  return [c[0] + (((hashOf(e.id) * 37) % 100) - 50) / 50 * 0.008, c[1] + (((hashOf(e.id) * 53) % 100) - 50) / 50 * 0.012];
+}
+var S = { tab: 'browse', when: 'any', detail: null, loc: false, city: 'Tallinn', q: '', view: 'list', pin: null, editing: null, confirmDel: null };
+try { var savedCity = localStorage.getItem('kohtume-city'); if (savedCity) S.city = savedCity; } catch (err) {}
+
+function iso(off) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function nextDow(n) { return (n - new Date().getDay() + 7) % 7; }
+var OFFS = { 1: nextDow(6), 2: nextDow(0), 3: 1, 4: 10, 5: nextDow(6) + 7, 6: 0, 7: 1, 8: nextDow(6), 9: 0, 10: nextDow(0), 11: 2, 12: nextDow(6), 13: 1, 14: nextDow(0), 15: 9 };
+SAMPLES.forEach(function (e) { e.date = iso(OFFS[e.id]); });
+var events = [];
+var LIVE = false, READY = false, DB = null, ME = null, NAMES = {}, RAW = [], RS = [];
+var WHENS = [['any', 'anytime'], ['today', 'today'], ['tomorrow', 'tomorrow'], ['weekend', 'weekend']];
+function matchWhen(e) {
+  if (S.when === 'any') return true;
+  var tt = new Date(); tt.setHours(12, 0, 0, 0);
+  var d = new Date(e.date + 'T12:00:00');
+  var diff = Math.round((d - tt) / 864e5);
+  if (S.when === 'today') return diff === 0;
+  if (S.when === 'tomorrow') return diff === 1;
+  return diff >= 0 && diff <= 6 && (d.getDay() === 0 || d.getDay() === 6);
+}
+function inCity(e) { return e.city.toLowerCase() === S.city.toLowerCase(); }
+var main = document.getElementById('main');
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function titleCase(s) { return s.trim().replace(/\s+/g, ' ').split(' ').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); }
+function today() { return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' }).replace(/\//g, '.'); }
+function parts(isoDate) {
+  var d = new Date(isoDate + 'T12:00:00');
+  if (isNaN(d)) return { dow: '---', num: '--', mon: '---', long: '' };
+  var l = loc();
+  return { dow: d.toLocaleDateString(l, { weekday: 'short' }), num: d.getDate(), mon: d.toLocaleDateString(l, { month: 'short' }), long: d.toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }) };
+}
+function find(id) { return events.filter(function (e) { return String(e.id) === String(id); })[0]; }
+function hashOf(x) { var h = 0, str = String(x); for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; }
+function sorted(list) { return list.slice().sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); }); }
+function toast(msg) { var el = document.getElementById('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { el.classList.remove('on'); }, 2600); }
+function hostName(e) { return e.host === 'You' ? t('you') : e.host; }
+function setCity(name) {
+  S.city = titleCase(name); S.loc = false; S.detail = null; S.editing = null; S.confirmDel = null; S.tab = 'browse'; S.when = 'any';
+  try { localStorage.setItem('kohtume-city', S.city); } catch (err) {}
+  toast(t('showing', { city: S.city }));
+  render();
+}
+
+function seatsRow(e) {
+  var left = e.cap - e.going, holes = '';
+  if (e.cap <= 12) { for (var i = 0; i < e.cap; i++) holes += '<i' + (i < e.going ? ' class="on"' : '') + '></i>'; }
+  var word = left > 0 ? t('spots', { n: left }) : t('full');
+  return '<div class="seats">' + (holes ? '<span class="holes" aria-hidden="true">' + holes + '</span>' : '') + '<b>' + esc(word) + '</b></div>';
+}
+var COVERS = ['#F7D9CC', '#D8E8D0', '#D5E3F4', '#F6E4B5', '#E5D7F1', '#F4D0DC', '#CFE9E4'];
+var COVERH = [150, 210, 120, 180, 240, 140, 200];
+function pinCard(e) {
+  var d = parts(e.date), k = e.id % 7;
+  var stamp = e.host === 'You' ? t('stHosting') : (e.joined ? t('stGoing') : '');
+  var left = e.cap - e.going;
+  var word = left > 0 ? t('spots', { n: left }) : t('full');
+  var hn = hostName(e), ini = (hn || '?').trim().charAt(0).toUpperCase();
+  return '<div class="pc" role="button" tabindex="0" data-open="' + e.id + '" aria-label="' + esc(e.title) + '">' +
+    '<div class="cv" style="background:' + COVERS[k] + ';height:' + COVERH[k] + 'px"><span class="cvn">' + d.num + '</span><span class="cvm">' + esc(d.dow) + ' \u00B7 ' + esc(d.mon) + '</span>' + (stamp ? '<span class="cvb">' + esc(stamp) + '</span>' : '') + '</div>' +
+    '<h3 class="pt">' + esc(e.title) + '</h3>' +
+    '<div class="pm">' + esc(e.time) + ' \u00B7 ' + esc(e.place) + '</div>' +
+    '<div class="ph"><span class="av">' + esc(ini) + '</span><span class="pn">' + esc(hn) + '</span><span class="ps' + (left > 0 ? '' : ' full') + '">' + esc(word) + '</span></div></div>';
+}
+var TCOL = [['#F0503C', '#fff'], ['#16A37F', '#fff'], ['#2F6FE0', '#fff'], ['#FFB020', '#2B1B00'], ['#8B50E0', '#fff'], ['#E8447C', '#fff'], ['#0FA5BA', '#fff']];
+function ticket(e, o) {
+  o = o || {};
+  var d = parts(e.date);
+  var stamp = e.host === 'You' ? t('stHosting') : (e.joined ? t('stGoing') : '');
+  var attrs = o.static ? '' : ' role="button" tabindex="0" data-open="' + e.id + '" aria-label="' + esc(e.title) + '"';
+  var stampHtml = '';
+  if (stamp) stampHtml = '<div class="stamprow"><span class="badge">' + esc(stamp) + '</span></div>';
+  return '<div class="tkw' + (o.static ? ' static' : '') + (o.big ? ' big' : '') + '"' + attrs + '>' +
+    '<div class="tk" style="--tc:' + TCOL[hashOf(e.id) % TCOL.length][0] + ';--tt:' + TCOL[hashOf(e.id) % TCOL.length][1] + '">' +
+    '<div class="stub"><span class="dow">' + esc(d.dow) + '</span><span class="num">' + d.num + '</span><span class="mon">' + esc(d.mon) + '</span></div>' +
+    '<div class="tb">' + stampHtml +
+    '<h3 class="title">' + esc(e.title) + '</h3>' +
+    '<div class="where"><b>' + esc(e.time) + '</b> · ' + esc(e.place) + '</div>' +
+    '<span class="sign">' + esc(t('hostedBy', { name: hostName(e) })) + '</span>' + seatsRow(e) +
+    '<div class="bar"><i></i><span>N\u00BA ' + ('000' + (/^\d+$/.test(String(e.id)) ? e.id : hashOf(e.id) % 10000)).slice(-4) + '</span></div>' +
+    '</div>' +
+    '</div></div>';
+}
+
+function filtered() {
+  var q = S.q.trim().toLowerCase();
+  return sorted(events.filter(inCity).filter(function (e) {
+    if (!matchWhen(e)) return false;
+    return !q || (e.title + ' ' + e.place + ' ' + e.host + ' ' + (e.desc || '')).toLowerCase().indexOf(q) > -1;
+  }));
+}
+function emptyBox() {
+  if (!READY) return '<div class="empty">\u2026</div>';
+  return events.filter(inCity).length
+    ? '<div class="empty">' + esc(t('emptyDay')) + '</div>'
+    : '<div class="empty">' + esc(t('emptyCity', { city: S.city })) + '<button class="linkbtn" data-tab="host">' + esc(t('makeFirst')) + '</button></div>';
+}
+function browseList() {
+  var list = filtered();
+  return '<div class="list" id="plist">' + (list.length ? list.map(function (e) { return ticket(e); }).join('') : emptyBox()) + '</div>';
+}
+function mapHtml() {
+  var list = filtered();
+  if (!list.length) return emptyBox();
+  var items = [];
+  list.forEach(function (e, i) { var p = pointOf(e); if (p) items.push({ e: e, p: p, n: i + 1 }); });
+  if (!items.length) return '<div class="empty">' + esc(t('mapEmpty')) + '</div>';
+  if (!items.some(function (x) { return String(x.e.id) === String(S.pin); })) S.pin = items[0].e.id;
+  var lat0 = items.reduce(function (a, x) { return a + x.p[0]; }, 0) / items.length;
+  var k = Math.cos(lat0 * Math.PI / 180);
+  var xs = items.map(function (x) { return x.p[1] * k; }), ys = items.map(function (x) { return -x.p[0]; });
+  var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+  var W = 360, H = 300;
+  var w = Math.max(maxX - minX, 0.02), h = Math.max(maxY - minY, 0.02);
+  var sc = Math.min(W / (w * 1.5), H / (h * 1.5));
+  var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  items.forEach(function (x, i) { x.x = W / 2 + (xs[i] - cx) * sc; x.y = H / 2 + (ys[i] - cy) * sc; });
+  var kmPx = 111.32 / sc, nice = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500], len = nice[0];
+  nice.forEach(function (v) { if (v / kmPx <= 100) len = v; });
+  var barPx = len / kmPx, barLabel = len < 1 ? Math.round(len * 1000) + ' m' : len + ' km';
+  var draw = items.slice().sort(function (a, b) { return (a.e.id === S.pin) - (b.e.id === S.pin) || a.y - b.y; });
+  var pins = draw.map(function (x) {
+    var sel = String(x.e.id) === String(S.pin), full = x.e.going >= x.e.cap;
+    return '<g class="pin' + (sel ? ' sel' : '') + (full ? ' full' : '') + '" data-pin="' + x.e.id + '" role="button" tabindex="0" aria-label="' + x.n + '. ' + esc(x.e.title) + '" transform="translate(' + x.x.toFixed(1) + ' ' + x.y.toFixed(1) + ')' + (sel ? ' scale(1.25)' : '') + '"><circle class="hit" r="19" cy="-12" fill="transparent"/><path d="M0 0 L-7.5 -11 A11 11 0 1 1 7.5 -11 Z"/><text y="-13" text-anchor="middle" dominant-baseline="central">' + x.n + '</text></g>';
+  }).join('');
+  var svg = '<svg class="mapsvg" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + esc(t('viewMap')) + '">' +
+    '<defs><pattern id="mg" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#E6E6E3" stroke-width="1"/></pattern></defs>' +
+    '<rect width="' + W + '" height="' + H + '" fill="url(#mg)"/>' +
+    '<g transform="translate(14 284)"><path d="M0 -6V0H' + barPx.toFixed(1) + 'V-6" fill="none" stroke="#9C9AAB" stroke-width="1.5"/><text class="mapt" x="0" y="-12">' + barLabel + '</text></g>' +
+    '<g transform="translate(338 24)"><path d="M0 -11L6 7L0 3L-6 7Z" fill="#9C9AAB"/><text class="mapt" y="21" text-anchor="middle">N</text></g>' +
+    pins + '</svg>';
+  var chips = items.map(function (x) { return '<button type="button" class="pinchip" data-pin="' + x.e.id + '" aria-pressed="' + (String(x.e.id) === String(S.pin)) + '" aria-label="' + esc(x.e.title) + '">' + x.n + '</button>'; }).join('');
+  var sel = items.filter(function (x) { return String(x.e.id) === String(S.pin); })[0].e;
+  var ex = exactOf(sel), q = ex ? ex[0] + ',' + ex[1] : sel.place + ', ' + sel.city;
+  var href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  return '<div class="mapgrid"><div class="mapcol"><div class="mapbox">' + svg + '</div><div class="pinchips" role="group">' + chips + '</div></div><div class="infocol">' +
+    '<div class="list">' + ticket(sel) + '</div>' +
+    '<div class="actions" style="margin-top:12px"><a class="slip alt" href="' + href + '" target="_blank" rel="noopener"><span>' + esc(t('openMaps')) + '</span><span>↗</span></a></div>' +
+    '<p class="note">' + esc(t('mapNote')) + '</p></div></div>';
+}
+function results() { return S.view === 'map' ? mapHtml() : browseList(); }
+function refreshResults() { var r = document.getElementById('results'); if (r) r.innerHTML = results(); }
+function viewBrowse() {
+  return (LIVE ? '' : '<div class="note">' + esc(t('proto')) + '</div>') +
+    '<div class="when" role="group">' + WHENS.map(function (w) { return '<button type="button" class="wbtn" data-when="' + w[0] + '" aria-pressed="' + (S.when === w[0]) + '">' + esc(t(w[1])) + '</button>'; }).join('') + '</div>' +
+    '<div class="seg" role="group"><button type="button" data-view="list" aria-pressed="' + (S.view === 'list') + '">' + esc(t('viewList')) + '</button><button type="button" data-view="map" aria-pressed="' + (S.view === 'map') + '">' + esc(t('viewMap')) + '</button></div>' +
+    '<div id="results">' + results() + '</div>';
+}
+
+function cityList(raw) {
+  var q = (raw || '').trim(), ql = q.toLowerCase();
+  var rows = CITIES.filter(function (c) { return !ql || c.n.toLowerCase().indexOf(ql) > -1 || c.c.toLowerCase().indexOf(ql) > -1 || regionName(c.r, c.c).toLowerCase().indexOf(ql) > -1; });
+  var html = rows.map(function (c) {
+    var n = events.filter(function (e) { return e.city === c.n; }).length;
+    return '<button type="button" class="cityrow" data-city="' + esc(c.n) + '"' + (c.n.toLowerCase() === S.city.toLowerCase() ? ' aria-current="true"' : '') + '><span><b>' + esc(c.n) + '</b> <small>' + esc(regionName(c.r, c.c)) + '</small></span><small>' + esc(t('plansN', { n: n })) + '</small></button>';
+  }).join('');
+  var exact = CITIES.some(function (c) { return c.n.toLowerCase() === ql; });
+  if (q && !exact) html += '<button type="button" class="cityrow" data-city="' + esc(titleCase(q)) + '"><span><b>' + esc(t('useCity', { city: titleCase(q) })) + '</b></span><small>' + esc(t('anyCity')) + '</small></button>';
+  return html;
+}
+function viewLoc() {
+  return '<div class="detail"><button class="back" data-back>' + esc(t('back')) + '</button>' +
+    '<h2 class="page">' + esc(t('whereTitle')) + '</h2>' +
+    '<p class="intro">' + esc(t('whereIntro')) + '</p>' +
+    '<div class="actions"><button class="slip" data-geo><span>' + esc(t('useLoc')) + '</span><span>→</span></button></div>' +
+    '<label class="fb" for="loc-q"><span>' + esc(t('typeCity')) + '</span><input id="loc-q" maxlength="40" autocomplete="off" placeholder="' + esc(t('cityPh')) + '"></label>' +
+    '<div class="cities" id="cities">' + cityList('') + '</div></div>';
+}
+
+var SITE = location.origin + location.pathname;
+function planLink(e) { return SITE + '#plan-' + String(e.id).replace(/[^A-Za-z0-9]/g, ''); }
+function shareBlock(e) {
+  var link = planLink(e), msg = t('inviteMsg', { title: e.title }) + ' ' + link;
+  return '<div class="share"><b>' + esc(t('invite')) + '</b>' +
+    '<div class="sharerow"><input id="share-link" readonly value="' + esc(link) + '" aria-label="' + esc(t('invite')) + '"><button type="button" class="chipbtn" data-copy="1">' + esc(t('copyLink')) + '</button></div>' +
+    '<div class="sharerow"><input id="inv-mail" type="text" inputmode="email" autocomplete="off" placeholder="' + esc(t('emailPh')) + '" aria-label="' + esc(t('emailPh')) + '"><button type="button" class="chipbtn" data-mail="' + esc(e.id) + '">' + esc(t('sendInvite')) + '</button></div>' +
+    '<div id="inv-chips" class="mchips">' + chipsHtml() + '</div>' +
+    '<p class="pinst" style="display:block">' + esc(t('mailNote')) + '</p>' +
+    '<div class="sharerow2"><button type="button" class="chipbtn alt" data-copymsg="' + esc(e.id) + '">' + esc(t('copyMsg')) + '</button><a class="chipbtn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">WhatsApp</a>' +
+    '<a class="chipbtn" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(t('inviteMsg', { title: e.title })) + '">Telegram</a></div></div>';
+}
+var INV = [];
+var MAILRE = /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/;
+function chipsHtml() { return INV.map(function (m, i) { return '<span class="mchip">' + esc(m) + '<button type="button" data-rm="' + i + '" aria-label="\u00D7 ' + esc(m) + '">\u00D7</button></span>'; }).join(''); }
+function drawChips() { var c = document.getElementById('inv-chips'); if (c) c.innerHTML = chipsHtml(); }
+function addMails(final) {
+  var inp = document.getElementById('inv-mail'); if (!inp) return true;
+  var parts = inp.value.split(/[,;\s]+/).filter(Boolean), rest = [], bad = false;
+  parts.forEach(function (x) { if (MAILRE.test(x)) { if (INV.indexOf(x) < 0) INV.push(x); } else rest.push(x); });
+  if (final && rest.length) bad = true;
+  inp.value = final ? rest.join(', ') : (/[,;\s]$/.test(inp.value) ? rest.join(', ') : inp.value.replace(/^.*[,;\s]/, ''));
+  drawChips();
+  return !bad;
+}
+function inviteText(e) { return t('inviteMsg', { title: e.title }) + '\n' + e.date + ' ' + e.time + ', ' + e.place + '\n' + planLink(e); }
+function copyText(str, okKey) {
+  var done = function () { toast(t(okKey)); };
+  var fb = function () { var ta = document.createElement('textarea'); ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (err) {} document.body.removeChild(ta); done(); };
+  try { navigator.clipboard.writeText(str).then(done).catch(fb); } catch (err) { fb(); }
+}
+function delHtml(id, sure) {
+  return sure
+    ? '<button type="button" class="delbtn sure" data-delok="' + esc(id) + '">' + esc(t('delSure')) + '</button><button type="button" class="delbtn keep" data-delno="1">' + esc(t('delNo')) + '</button>'
+    : '<button type="button" class="delbtn" data-del="' + esc(id) + '">' + esc(t('delPlan')) + '</button>';
+}
+function tryPending() {
+  if (!S.pendingPlan) return false;
+  var e = find(S.pendingPlan); if (!e) return false;
+  S.pendingPlan = null; try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+  S.detail = String(e.id); S.editing = null; S.loc = false; S.tab = 'browse';
+  return true;
+}
+function readHash() {
+  var m = (location.hash || '').match(/^#plan-([A-Za-z0-9]+)$/);
+  if (m) { S.pendingPlan = m[1]; if (tryPending()) render(); }
+}
+window.addEventListener('hashchange', readHash);
+function viewDetail(e) {
+  var left = e.cap - e.going, mine = e.host === 'You', d = parts(e.date), act;
+  if (mine) act = '<button class="slip" disabled><span>' + esc(t('hostingThis')) + '</span></button>';
+  else if (e.joined) act = '<button class="slip" disabled><span>' + esc(t('going')) + '</span><span>✓</span></button>';
+  else if (left <= 0) act = '<button class="slip" disabled><span>' + esc(t('full')) + '</span></button>';
+  else act = '<button class="slip" data-join="' + e.id + '"><span>' + esc(t('join')) + '</span><span>→</span></button>';
+  var edit = mine ? '<button class="slip alt" data-edit="' + esc(e.id) + '"><span>' + esc(t('editPlan')) + '</span><span>\u270E</span></button>' : '';
+  var del = mine && LIVE ? '<button class="linkbtn" data-del="' + e.id + '">' + esc(t('delPlan')) + '</button>' : '';
+  var mapl = '<a class="slip alt" href="' + esc(mapsHref(e)) + '" target="_blank" rel="noopener"><span>' + esc(t('openMaps')) + '</span><span>\u2197</span></a>';
+  var cancel = e.joined && !mine ? '<button class="linkbtn" data-leave="' + e.id + '">' + esc(t('cancel')) + '</button>' : '';
+  return '<div class="detail"><button class="back" data-back>' + esc(t('back')) + '</button>' +
+    ticket(e, { static: true, big: true }) +
+    '<div class="rows">' +
+      '<div><span>' + esc(t('rWhen')) + '</span><span>' + esc(d.long) + ', ' + esc(e.time) + '</span></div>' +
+      '<div><span>' + esc(t('rWhere')) + '</span><span>' + esc(e.place) + ', ' + esc(e.city) + '</span></div>' +
+      '<div><span>' + esc(t('rHost')) + '</span><span>' + esc(hostName(e)) + '</span></div>' +
+      '<div><span>' + esc(t('rSpots')) + '</span><span>' + esc(mine ? t('inOf', { a: e.going, b: e.cap }) : (left > 0 ? t('leftN', { n: left }) : t('noneLeft'))) + '</span></div>' +
+    '</div>' +
+    '<div class="sticky"><b>' + esc(mine ? t('yourNote') : t('fromName', { name: e.host })) + '</b>' + esc(e.desc || t('noDetails')) + '</div>' +
+    '<div class="actions">' + act + edit + mapl + cancel + del + '</div>' + shareBlock(e) + '</div>';
+}
+
+function viewHost() {
+  PICK = null; PICKSRC = null;
+  var ed = S.editing && find(S.editing); if (!ed) S.editing = null;
+  return '<h2 class="page">' + esc(t(ed ? 'editTitle' : 'makePlan')) + '</h2>' +
+    (ed ? '<button type="button" class="back" data-back>' + esc(t('back')) + '</button>' : '<p class="intro">' + esc(t('hostIntro', { city: S.city })) + '</p>') +
+    '<div class="preview" id="preview"></div>' +
+    '<form id="hostForm" class="sheetw"><div class="sheet">' +
+    '<label class="f" for="f-title"><span>' + esc(t('fPlan')) + '</span><input id="f-title" required maxlength="60" placeholder="' + esc(t('fPlanPh')) + '"></label>' +
+    '<div class="two"><label class="f" for="f-date"><span>' + esc(t('fDate')) + '</span><input id="f-date" type="date" required value="' + iso(1) + '"></label>' +
+    '<label class="f" for="f-time"><span>' + esc(t('fTime')) + '</span><input id="f-time" type="time" required value="11:00"></label></div>' +
+    '<div class="two"><div class="plw"><label class="f" for="f-place"><span>' + esc(t('fPlace')) + '</span><input id="f-place" required maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" placeholder="' + esc(t('fPlacePh')) + '"></label><div id="sugg" class="sugg" role="listbox" hidden></div></div>' +
+    '<label class="f" for="f-cap"><span>' + esc(t('fPeople')) + '</span><input id="f-cap" type="number" min="1" max="30" value="6" required></label></div>' +
+    '<div class="locbox"><a id="gm-find" class="linkbtn" target="_blank" rel="noopener" href="' + esc(mapsHref({ place: '', city: S.city })) + '">' + esc(t('findMaps')) + ' \u2197</a>' +
+    '<label class="f" for="f-link"><span>' + esc(t('pasteLink')) + '</span><input id="f-link" autocomplete="off" inputmode="url" placeholder="https://www.google.com/maps/..."></label>' +
+    '<p id="pin-st" class="pinst" aria-live="polite"></p></div>' +
+    '<label class="f" for="f-desc"><span>' + esc(t('fMore')) + '</span><textarea id="f-desc" maxlength="300" placeholder="' + esc(t('fMorePh')) + '"></textarea></label>' +
+    '<div class="actions"><button class="slip" type="submit"><span>' + esc(t(S.editing ? 'saveChanges' : 'post')) + '</span><span>→</span></button></div>' +
+    '</div></form>';
+}
+function fillEdit() {
+  var e = S.editing && find(S.editing); if (!e || !document.getElementById('f-title')) return;
+  var set = function (id, v) { document.getElementById(id).value = v; };
+  set('f-title', e.title); set('f-date', e.date); set('f-time', e.time); set('f-place', e.place); set('f-cap', e.cap); set('f-desc', e.desc || '');
+  var ex = exactOf(e);
+  if (ex && !COORDS[e.id]) { PICK = [ex[0], ex[1]]; set('f-link', ex[0] + ', ' + ex[1]); var st = document.getElementById('pin-st'); if (st) { st.textContent = t('pinOk'); st.className = 'pinst ok'; } }
+  var gf = document.getElementById('gm-find'); if (gf) gf.href = mapsHref({ place: e.place, city: e.city });
+}
+function formEvent() {
+  var v = function (id) { return document.getElementById(id).value.trim(); };
+  return { title: v('f-title'), date: v('f-date'), time: v('f-time'), place: v('f-place'), cap: Math.max(1, +v('f-cap') || 1), desc: v('f-desc') };
+}
+function updatePreview() {
+  var p = document.getElementById('preview');
+  if (!p) return;
+  var f = formEvent();
+  p.innerHTML = ticket({ id: 0, city: S.city, title: f.title || t('pvTitle'), date: f.date, time: f.time || '--:--', place: f.place || t('pvPlace', { city: S.city }), host: 'You', cap: f.cap, going: 0 }, { static: true });
+}
+
+function viewGoing() {
+  var going = sorted(events.filter(function (e) { return e.joined; }));
+  var hosting = sorted(events.filter(function (e) { return e.host === 'You'; }));
+  return '<h2 class="page">' + esc(t('mine')) + '</h2>' +
+    '<div class="sub">' + esc(t('youGoing')) + '</div>' +
+    (going.length ? '<div class="list">' + going.map(function (e) { return ticket(e); }).join('') + '</div>' : '<div class="empty">' + esc(t('nothingYet')) + '</div>') +
+    '<div class="sub">' + esc(t('youHosting')) + '</div>' +
+    (hosting.length ? '<div class="list">' + hosting.map(function (e) { return ticket(e); }).join('') + '</div>' : '<div class="empty">' + esc(t('notPosted')) + '</div>');
+}
+
+var NAVICONS = {
+  browse: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  host: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  going: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/></svg>'
+};
+function render() {
+  var html, detail = S.detail && find(S.detail);
+  var home = !S.loc && !detail && S.tab === 'browse';
+  document.documentElement.lang = L;
+  if (S.loc) html = viewLoc();
+  else if (detail && detail.host === 'You') {
+    S.editing = String(detail.id);
+    html = viewHost() + '<div class="rows" style="margin-top:14px"><div><span>' + esc(t('rSpots')) + '</span><span>' + esc(t('inOf', { a: detail.going, b: detail.cap })) + '</span></div></div>' +
+      '<div style="margin-top:14px">' + shareBlock(detail) + '</div>' +
+      (LIVE ? '<div class="delbox" id="delbox">' + delHtml(detail.id, S.confirmDel === String(detail.id)) + '</div>' : '');
+  }
+  else if (detail) { S.editing = null; html = viewDetail(detail); }
+  else if (S.tab === 'host') html = viewHost();
+  else if (S.tab === 'going') html = viewGoing();
+  else html = viewBrowse();
+  main.innerHTML = html;
+  var open = events.filter(function (e) { return inCity(e) && e.cap > e.going; }).length;
+  var lb = document.getElementById('loc');
+  lb.hidden = S.loc;
+  var sb = document.getElementById('searchbox'); sb.hidden = !home;
+  var qi = document.getElementById('q'); qi.placeholder = t('search'); qi.setAttribute('aria-label', t('search'));
+  lb.setAttribute('aria-label', t('plansIn', { city: S.city }) + '. ' + t('change'));
+  lb.innerHTML = esc(t('plansIn', { city: S.city })) + ' <span>' + esc(t('change')) + '</span>';
+  document.getElementById('lede').textContent = home ? t('tagline') : '';
+  document.getElementById('count').textContent = home && open ? t('invites', { n: open }) : '';
+  var sel = document.getElementById('lang');
+  sel.setAttribute('aria-label', t('lang'));
+  sel.value = L;
+  var navLabels = { browse: t('browse'), host: t('host'), going: t('mine') };
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.innerHTML = NAVICONS[b.dataset.tab] + '<span>' + esc(navLabels[b.dataset.tab]) + '</span>';
+    if (b.dataset.tab === S.tab && !S.detail && !S.loc) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  if (S.editing && !S.loc) fillEdit();
+  updatePreview();
+  window.scrollTo(0, 0);
+}
+
+(function () {
+  var sel = document.getElementById('lang');
+  sel.innerHTML = LANGS.map(function (l) { return '<option value="' + l[0] + '">' + l[1] + '</option>'; }).join('');
+})();
+
+
+var CITY_SPOTS = {
+  tallinn: [['Old Town, Town Hall Square', 59.4370, 24.7454], ['Telliskivi Creative City', 59.4398, 24.7270], ['Kadriorg Park', 59.4375, 24.7915], ['Rotermanni quarter', 59.4409, 24.7650], ['Pirita beach', 59.4683, 24.8275], ['Balti jaam Market', 59.4412, 24.7370], ['Viru Gate', 59.4366, 24.7510], ['Noblessner harbour', 59.4545, 24.7338]],
+  helsinki: [['Kauppatori market square', 60.1675, 24.9527], ['Seurasaari island', 60.1812, 24.8836], ['Oodi Central Library', 60.1739, 24.9380], ['Suomenlinna', 60.1450, 24.9880], ['Kallio', 60.1840, 24.9500], ['Esplanadi park', 60.1680, 24.9480]],
+  kochi: [['Fort Kochi, Chinese fishing nets', 9.9658, 76.2420], ['Marine Drive', 9.9810, 76.2759], ['Subhash Park', 9.9857, 76.2778], ['Lulu Mall', 10.0273, 76.3087], ['MG Road', 9.9710, 76.2880], ['Mattancherry', 9.9577, 76.2594]],
+  mumbai: [['Nariman Point', 18.9256, 72.8242], ['Girgaum Chowpatty', 18.9548, 72.8133], ['Dadar station', 19.0178, 72.8429], ['Gateway of India', 18.9220, 72.8347], ['Bandra Bandstand', 19.0414, 72.8190], ['Juhu Beach', 19.0988, 72.8264]],
+  london: [['Southbank Centre', 51.5057, -0.1163], ['Hyde Park', 51.5073, -0.1657], ['Borough Market', 51.5055, -0.0910], ['Regent\u2019s Park', 51.5313, -0.1570], ['Camden Market', 51.5415, -0.1465], ['Walthamstow Village', 51.5830, -0.0200]]
+};
+var SUGG = [], PICKSRC = null;
+function spotsFor(q) {
+  var city = S.city.toLowerCase(), seen = {}, out = [];
+  var add = function (name, ll) { var k = name.toLowerCase(); if (!name || seen[k]) return; seen[k] = 1; out.push({ name: name, ll: ll }); };
+  events.concat(SAMPLES).forEach(function (e) { if (String(e.city).toLowerCase() === city) add(e.place, exactOf(e)); });
+  (CITY_SPOTS[city] || []).forEach(function (c) { add(c[0], [c[1], c[2]]); });
+  q = String(q || '').trim().toLowerCase();
+  if (q) out = out.filter(function (o) { return o.name.toLowerCase().indexOf(q) > -1; });
+  return out.slice(0, 6);
+}
+function showSugg() {
+  var box = document.getElementById('sugg'), inp = document.getElementById('f-place');
+  if (!box || !inp) return;
+  SUGG = spotsFor(inp.value);
+  if (!SUGG.length || (SUGG.length === 1 && SUGG[0].name.toLowerCase() === inp.value.trim().toLowerCase())) { hideSugg(); return; }
+  box.innerHTML = SUGG.map(function (o, i) { return '<button type="button" role="option" class="sg" data-sug="' + i + '"><span class="sgp" aria-hidden="true"></span><span>' + esc(o.name) + '</span></button>'; }).join('');
+  box.hidden = false; inp.setAttribute('aria-expanded', 'true');
+}
+function hideSugg() {
+  var box = document.getElementById('sugg'), inp = document.getElementById('f-place');
+  if (box) box.hidden = true; if (inp) inp.setAttribute('aria-expanded', 'false');
+}
+function pickSugg(i) {
+  var o = SUGG[i]; if (!o) return;
+  var inp = document.getElementById('f-place'); inp.value = o.name; PICKSRC = o.ll ? o.name : null;
+  var gf = document.getElementById('gm-find'); if (gf) gf.href = mapsHref({ place: o.name, city: S.city });
+  var lk = document.getElementById('f-link'), st = document.getElementById('pin-st');
+  if (o.ll) { PICK = [o.ll[0], o.ll[1]]; if (lk) lk.value = o.ll[0].toFixed(5) + ', ' + o.ll[1].toFixed(5); if (st) { st.textContent = t('pinOk'); st.className = 'pinst ok'; } }
+  else { PICK = null; if (lk) lk.value = ''; if (st) { st.textContent = ''; st.className = 'pinst'; } }
+  hideSugg(); updatePreview();
+}
+document.addEventListener('focusin', function (ev) { if (ev.target.id === 'f-place') showSugg(); });
+document.addEventListener('mousedown', function (ev) { var b = ev.target.closest && ev.target.closest('[data-sug]'); if (b) ev.preventDefault(); });
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-sug]');
+  if (b) { pickSugg(+b.dataset.sug); return; }
+  if (!(ev.target.closest && ev.target.closest('#f-place,#sugg'))) hideSugg();
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.target.id === 'inv-mail' && ev.key === 'Enter') { ev.preventDefault(); if (!addMails(true)) toast(t('badEmail')); return; }
+  var box = document.getElementById('sugg'); if (!box || box.hidden) return;
+  if (ev.key === 'Escape') { hideSugg(); return; }
+  var items = Array.prototype.slice.call(box.querySelectorAll('.sg')), i = items.indexOf(document.activeElement);
+  if (ev.key === 'ArrowDown') { ev.preventDefault(); (items[i + 1] || items[0]).focus(); }
+  else if (ev.key === 'ArrowUp') { ev.preventDefault(); if (i > 0) items[i - 1].focus(); else document.getElementById('f-place').focus(); }
+});
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest('[data-tab],[data-when],[data-view],[data-pin],[data-open],[data-back],[data-join],[data-leave],[data-del],[data-delok],[data-delno],[data-edit],[data-copy],[data-mail],[data-rm],[data-copymsg],[data-loc],[data-city],[data-geo]');
+  if (!el) return;
+  var d = el.dataset;
+  if (d.tab) { if (LIVE && !ME && (d.tab === 'host' || d.tab === 'going')) { needAuth(); return; } S.tab = d.tab; S.detail = null; S.loc = false; S.editing = null; S.confirmDel = null; render(); }
+  else if (d.mail) {
+    var me = find(d.mail); if (!me) return;
+    var clean = addMails(true);
+    if (!clean || !INV.length) { toast(t('badEmail')); return; }
+    var href = 'mailto:?bcc=' + INV.map(encodeURIComponent).join(',') + '&subject=' + encodeURIComponent(t('inviteMsg', { title: me.title })) + '&body=' + encodeURIComponent(inviteText(me));
+    var a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    copyText(inviteText(me), 'copied');
+  }
+  else if (d.rm) { INV.splice(+d.rm, 1); drawChips(); }
+  else if (d.copymsg) { var cm = find(d.copymsg); if (cm) copyText(inviteText(cm), 'copied'); }
+  else if (d.copy) {
+    var inp = document.getElementById('share-link'); if (!inp) return;
+    var fb = function () { inp.focus(); inp.select(); try { document.execCommand('copy'); } catch (err) {} toast(t('copied')); };
+    try { navigator.clipboard.writeText(inp.value).then(function () { toast(t('copied')); }).catch(fb); } catch (err) { fb(); }
+  }
+  else if (d.edit) { S.editing = d.edit; S.tab = 'host'; S.detail = null; S.loc = false; render(); }
+  else if (d.when) { S.when = d.when; render(); }
+  else if (d.view) { S.view = d.view; render(); }
+  else if (d.pin) { S.pin = d.pin; refreshResults(); }
+  else if (d.open) { S.detail = d.open; S.editing = null; S.confirmDel = null; render(); }
+  else if ('back' in d) { S.detail = null; S.loc = false; S.editing = null; render(); }
+  else if ('loc' in d) { S.loc = true; S.detail = null; S.editing = null; S.confirmDel = null; render(); }
+  else if (d.city) { setCity(d.city); }
+  else if ('geo' in d) { toast(t('geo')); }
+  else if (d.join) {
+    var e = find(d.join); if (!e) return;
+    if (LIVE && !ME) { needAuth(); return; }
+    if (LIVE) { if (e.going >= e.cap) return; DB.doc('rsvps/' + e.id + '__' + ME).set({ eventId: String(e.id), uid: ME }).then(function () { toast(t('tIn')); }).catch(function () { toast(t('tErr')); }); }
+    else { e.joined = true; e.going += 1; toast(t('tIn')); render(); }
+  }
+  else if (d.leave) {
+    var f = find(d.leave); if (!f) return;
+    if (LIVE) { DB.doc('rsvps/' + f.id + '__' + ME).delete().then(function () { toast(t('tCancelled')); }).catch(function () { toast(t('tErr')); }); }
+    else { f.joined = false; f.going -= 1; toast(t('tCancelled')); render(); }
+  }
+  else if (d.del) { S.confirmDel = String(d.del); var bx = document.getElementById('delbox'); if (bx) bx.innerHTML = delHtml(d.del, true); }
+  else if ('delno' in d) { var bx2 = document.getElementById('delbox'), cid = S.confirmDel; S.confirmDel = null; if (bx2 && cid) bx2.innerHTML = delHtml(cid, false); }
+  else if (d.delok) {
+    var did = String(d.delok); S.confirmDel = null;
+    if (!LIVE) return;
+    DB.doc('events/' + did).delete().then(function () { toast(t('tDeleted')); }).catch(function () { toast(t('tErr')); });
+    RAW = RAW.filter(function (r) { return String(r.id) !== did; });
+    events = events.filter(function (x) { return String(x.id) !== did; });
+    S.detail = null; S.editing = null; render();
+  }
+});
+document.addEventListener('keydown', function (ev) {
+  var pn = ev.target.closest && ev.target.closest('[data-pin]');
+  if (pn && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); S.pin = pn.dataset.pin; refreshResults(); return; }
+  var el = ev.target.closest && ev.target.closest('[data-open]');
+  if (el && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); S.detail = el.dataset.open; S.editing = null; render(); }
+  if (ev.key === 'Enter' && ev.target.id === 'loc-q') { ev.preventDefault(); var q = ev.target.value.trim(); if (q) setCity(q); }
+});
+['input', 'change'].forEach(function (n) {
+  document.addEventListener(n, function (ev) {
+    var tg = ev.target;
+    if (tg.id === 'q') { S.q = tg.value; refreshResults(); return; }
+    if (tg.id === 'lang' && n === 'change') {
+      L = tg.value;
+      try { localStorage.setItem('kohtume-lang', L); } catch (err) {}
+      render();
+      return;
+    }
+    if (tg.id === 'inv-mail' && n === 'input' && /[,;\s]/.test(tg.value)) addMails(false);
+    if (tg.id === 'f-place') { var gf = document.getElementById('gm-find'); if (gf) gf.href = mapsHref({ place: tg.value, city: S.city }); if (n === 'input') { if (PICKSRC && tg.value !== PICKSRC) { PICKSRC = null; PICK = null; var lk0 = document.getElementById('f-link'), st0 = document.getElementById('pin-st'); if (lk0) lk0.value = ''; if (st0) { st0.textContent = ''; st0.className = 'pinst'; } } showSugg(); } }
+    if (tg.id === 'f-link') {
+      PICK = parseLL(tg.value);
+      var st = document.getElementById('pin-st');
+      if (st) { st.textContent = !tg.value.trim() ? '' : (PICK ? t('pinOk') : t('pinBad')); st.className = 'pinst' + (tg.value.trim() ? (PICK ? ' ok' : ' bad') : ''); }
+    }
+    if (tg.closest && tg.closest('#hostForm')) updatePreview();
+    if (tg.id === 'loc-q') document.getElementById('cities').innerHTML = cityList(tg.value);
+  });
+});
+document.addEventListener('submit', function (ev) {
+  if (ev.target.id !== 'hostForm') return;
+  ev.preventDefault();
+  if (LIVE && !ME) { needAuth(); return; }
+  var f = formEvent();
+  if (S.editing) {
+    var cur = find(S.editing), eid = S.editing;
+    if (!cur) { S.editing = null; render(); return; }
+    f.cap = Math.max(f.cap, cur.going || 1);
+    var ll = PICK ? { lat: PICK[0], lng: PICK[1] } : { lat: null, lng: null };
+    if (LIVE) {
+      var raw = RAW.filter(function (r) { return String(r.id) === String(eid); })[0] || {};
+      var doc = { city: raw.city || cur.city || S.city, title: f.title, date: f.date, time: f.time, place: f.place, cap: f.cap, desc: f.desc || '', hostId: raw.hostId || ME, createdAt: raw.createdAt || Date.now() };
+      if (PICK) { doc.lat = PICK[0]; doc.lng = PICK[1]; }
+      DB.doc('events/' + eid).set(doc).then(function () { toast(t('tSaved')); }).catch(function (err) { toast(t('tErr') + (err && err.code ? ' (' + err.code + ')' : '')); });
+    } else {
+      cur.title = f.title; cur.date = f.date; cur.time = f.time; cur.place = f.place; cur.cap = f.cap; cur.desc = f.desc; cur.lat = ll.lat; cur.lng = ll.lng; toast(t('tSaved'));
+    }
+    if (LIVE) { cur.title = f.title; cur.date = f.date; cur.time = f.time; cur.place = f.place; cur.cap = f.cap; cur.desc = f.desc; cur.lat = ll.lat; cur.lng = ll.lng; }
+    S.editing = null; S.detail = eid; render(); return;
+  }
+  if (LIVE) {
+    DB.collection('events').add(Object.assign({ city: S.city, title: f.title, date: f.date, time: f.time, place: f.place, cap: f.cap, desc: f.desc || '', hostId: ME, createdAt: Date.now() }, PICK ? { lat: PICK[0], lng: PICK[1] } : {})).then(function () { toast(t('tPosted', { city: S.city })); }).catch(function () { toast(t('tErr')); });
+    S.tab = 'going'; S.detail = null; render(); return;
+  }
+  events.push({ id: nextId++, city: S.city, title: f.title, date: f.date, time: f.time, place: f.place, host: 'You', cap: f.cap, going: 0, desc: f.desc, lat: PICK ? PICK[0] : null, lng: PICK ? PICK[1] : null });
+  S.tab = 'going'; S.detail = null;
+  toast(t('tPosted', { city: S.city }));
+  render();
+});
+render();
+function rebuild() {
+  var today = iso(0), cnt = {}, mine = {};
+  RS.forEach(function (r) { cnt[r.eventId] = (cnt[r.eventId] || 0) + 1; if (r.uid === ME) mine[r.eventId] = true; });
+  events = RAW.filter(function (e) { return e.date && e.date >= today; }).map(function (e) {
+    return { id: e.id, city: String(e.city || ''), title: String(e.title || ''), date: e.date, time: String(e.time || ''), place: String(e.place || ''), cap: Math.max(1, +e.cap || 1), desc: String(e.desc || ''), hostId: e.hostId, host: e.hostId === ME ? 'You' : (NAMES[e.hostId] || t('someone')), going: cnt[e.id] || 0, joined: !!mine[e.id], lat: typeof e.lat === 'number' ? e.lat : null, lng: typeof e.lng === 'number' ? e.lng : null };
+  });
+  READY = true;
+  tryPending();
+  if (!((S.tab === 'host' && !S.loc && !S.detail) || S.editing)) render();
+  resolveNames();
+}
+function resolveNames() {
+  var ids = [];
+  RAW.forEach(function (e) { if (e.hostId && e.hostId !== ME && !Object.prototype.hasOwnProperty.call(NAMES, e.hostId) && ids.indexOf(e.hostId) < 0) ids.push(e.hostId); });
+  if (!ids.length || !window.__user) return;
+  window.__user.profiles(ids).then(function (ps) {
+    ids.forEach(function (id) { NAMES[id] = (ps && ps[id] && ps[id].name) || ''; });
+    rebuild();
+  }).catch(function () { ids.forEach(function (id) { NAMES[id] = ''; }); });
+}
+var SB = null, AUTHMODE = 'in';
+var _render0 = render; render = function () { _render0.apply(this, arguments); try { updateAuthBtn(); } catch (e) {} };
+function P(q) { return Promise.resolve(q).then(function (res) { if (res && res.error) throw res.error; return res; }); }
+function rowToEvent(r) { return { city: r.city, title: r.title, date: r.date, time: r.time, place: r.place, cap: r.cap, desc: r.description, hostId: r.host_id, createdAt: r.created_at, lat: r.lat, lng: r.lng }; }
+function eventToRow(d) {
+  var o = {};
+  ['city', 'title', 'date', 'time', 'place'].forEach(function (k) { if (typeof d[k] === 'string') o[k] = d[k]; });
+  if (typeof d.cap === 'number') o.cap = d.cap;
+  if (typeof d.desc === 'string') o.description = d.desc;
+  if (typeof d.lat === 'number') o.lat = d.lat;
+  if (typeof d.lng === 'number') o.lng = d.lng;
+  return o;
+}
+var DBA = {
+  collection: function () { return { add: function (doc) { return P(SB.from('events').insert(eventToRow(doc))); } }; },
+  doc: function (path) {
+    var p = path.split('/'), tbl = p[0], key = p.slice(1).join('/'), ids = key.split('__');
+    return {
+      set: function (doc) {
+        if (tbl === 'events') return P(SB.from('events').update(eventToRow(doc)).eq('id', key));
+        return P(SB.from('rsvps').insert({ event_id: ids[0], user_id: ids[1] })).catch(function (e) { if (e && e.code === '23505') return; throw e; });
+      },
+      delete: function () {
+        if (tbl === 'events') return P(SB.from('events').delete().eq('id', key));
+        return P(SB.from('rsvps').delete().eq('event_id', ids[0]).eq('user_id', ids[1]));
+      }
+    };
+  }
+};
+function watch(table, map, fn, err) {
+  var busy = false, again = false;
+  function load() {
+    if (busy) { again = true; return; }
+    busy = true;
+    var q = SB.from(table).select('*');
+    if (table === 'events') q = q.gte('date', iso(0));
+    q.then(function (res) {
+      busy = false;
+      if (res.error) { if (err) err(res.error); } else {
+        fn({ docs: res.data.map(function (r) { var o = map(r); return { id: String(r.id), data: function () { return o; } }; }) });
+      }
+      if (again) { again = false; load(); }
+    }, function (e) { busy = false; if (err) err(e); });
+  }
+  load();
+  try { SB.channel('rt-' + table).on('postgres_changes', { event: '*', schema: 'public', table: table }, load).subscribe(); } catch (e) {}
+  setInterval(load, 30000);
+}
+function setMe(session) {
+  var was = ME;
+  ME = session && session.user ? session.user.id : null;
+  if (ME) {
+    var nm = session.user.user_metadata && session.user.user_metadata.name;
+    if (nm) NAMES[ME] = nm;
+    hideAuth();
+  } else if (was) { S.tab = 'browse'; S.detail = null; S.editing = null; S.confirmDel = null; }
+  updateAuthBtn();
+  if (READY && was !== ME) rebuild();
+}
+function updateAuthBtn() {
+  var b = document.getElementById('authbtn'); if (!b) return;
+  b.textContent = t(ME ? 'aOut' : 'aIn'); b.classList.toggle('in', !ME);
+  b.hidden = !LIVE;
+}
+function needAuth() { AUTHMODE = 'in'; showAuth(); toast(t('aNeed')); return true; }
+function authHtml() {
+  var up = AUTHMODE === 'up';
+  return '<div class="authcard" role="dialog" aria-modal="true"><button type="button" class="authx" data-authact="close" aria-label="Close">×</button>' +
+    '<h2>' + esc(t(up ? 'aUp' : 'aIn')) + '</h2>' +
+    '<form id="authForm" novalidate>' +
+    (up ? '<input id="a-name" type="text" autocomplete="name" maxlength="60" placeholder="' + esc(t('aName')) + '">' : '') +
+    '<input id="a-email" type="email" autocomplete="email" inputmode="email" placeholder="' + esc(t('aEmail')) + '">' +
+    '<input id="a-pass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" placeholder="' + esc(t('aPass')) + '">' +
+    '<div class="autherr" id="a-err" role="alert"></div>' +
+    '<button type="submit" class="authgo">' + esc(t(up ? 'aUp' : 'aIn')) + '</button></form>' +
+    '<button type="button" class="authswap" data-authact="swap">' + esc(t(up ? 'aToIn' : 'aToUp')) + '</button></div>';
+}
+function showAuth() { var el = document.getElementById('auth'); el.innerHTML = authHtml(); el.hidden = false; var f = document.getElementById(AUTHMODE === 'up' ? 'a-name' : 'a-email'); if (f) f.focus(); }
+function hideAuth() { var el = document.getElementById('auth'); if (el) { el.hidden = true; el.innerHTML = ''; } }
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-authact]');
+  if (!b) { if (ev.target.id === 'auth') hideAuth(); return; }
+  var a = b.getAttribute('data-authact');
+  if (a === 'open') { if (ME) { SB.auth.signOut(); } else { AUTHMODE = 'in'; showAuth(); } }
+  else if (a === 'close') hideAuth();
+  else if (a === 'swap') { AUTHMODE = AUTHMODE === 'up' ? 'in' : 'up'; showAuth(); }
+});
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') hideAuth(); });
+document.addEventListener('submit', function (ev) {
+  if (ev.target.id !== 'authForm') return;
+  ev.preventDefault();
+  var email = document.getElementById('a-email').value.trim(), pass = document.getElementById('a-pass').value;
+  var nameEl = document.getElementById('a-name'), name = nameEl ? nameEl.value.trim() : '';
+  var err = document.getElementById('a-err'), go = ev.target.querySelector('.authgo');
+  err.textContent = '';
+  if (!MAILRE.test(email) || pass.length < 6 || (AUTHMODE === 'up' && !name)) { err.textContent = t('aErr'); return; }
+  go.disabled = true;
+  var p = AUTHMODE === 'up'
+    ? SB.auth.signUp({ email: email, password: pass, options: { data: { name: name } } })
+    : SB.auth.signInWithPassword({ email: email, password: pass });
+  p.then(function (res) {
+    go.disabled = false;
+    if (res.error) { err.textContent = t('aErr'); return; }
+    if (res.data && res.data.session) { hideAuth(); }
+    else { err.style.color = '#2F7A52'; err.textContent = t('aCheck'); }
+  }, function () { go.disabled = false; err.textContent = t('aErr'); });
+});
+(async function () {
+  var CFG = { url: 'https://uydqlekbjeobhwtdfvkl.supabase.co', key: 'sb_publishable_9xrxgSjqhpQQz69LwDLm9g_PPcrwLpJ' };
+  if (!window.supabase) { events = SAMPLES; READY = true; tryPending(); render(); return; }
+  try {
+    SB = window.supabase.createClient(CFG.url, CFG.key);
+    LIVE = true; DB = DBA;
+    window.__user = { profiles: function (ids) {
+      return P(SB.from('profiles').select('id,name').in('id', ids)).then(function (res) { var o = {}; (res.data || []).forEach(function (r) { o[r.id] = { name: r.name }; }); return o; });
+    } };
+    var got = await SB.auth.getSession();
+    setMe(got && got.data && got.data.session);
+    SB.auth.onAuthStateChange(function (_e, sess) { setMe(sess); });
+  } catch (e) { LIVE = false; DB = null; ME = null; events = SAMPLES; READY = true; tryPending(); render(); updateAuthBtn(); return; }
+  updateAuthBtn();
+  var bad = function () { toast(t('tErr')); };
+  watch('events', rowToEvent, function (snap) { RAW = snap.docs.map(function (d) { return Object.assign({}, d.data(), { id: d.id }); }); rebuild(); }, bad);
+  watch('rsvps', function (r) { return { eventId: r.event_id, uid: r.user_id }; }, function (snap) { RS = snap.docs.map(function (d) { return Object.assign({}, d.data()); }); rebuild(); }, bad);
+})();
+readHash();
+setTimeout(function () { var sp = document.getElementById('splash'); if (sp) sp.classList.add('gone'); }, 2100);
+window.addEventListener('languagechange', function () { L = detect(); render(); });
+</script>
