@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&display=swap">
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}body.typing nav{display:none!important}@media (max-width:900px){input,textarea,select{font-size:16px!important}}</style>
 <title>Gather</title>
 <meta name="description" content="Post a plan, join one, meet like-minded people near you.">
@@ -457,6 +460,93 @@ body.colorful .back, body.colorful .linkbtn, body.colorful .loc { color: #1D1A3A
 .authx { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: #767676; cursor: pointer; padding: 6px 10px; }
 .autherr { color: #B3261E; font-size: 0.86rem; min-height: 1.2em; margin: 0 0 6px; }
 .authswap { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: center; }
+/* ---- Gather: night-navy page, pastel tickets, typewriter + handwriting ---- */
+:root {
+  color-scheme: dark;
+  --bg: #1B2130; --card: #262E40; --card-2: #2E3850; --text: #F0EEF8; --muted: #9FAAC4; --line: #38425A;
+  --brand: #EDA89F; --brand-hover: #F3BBB3; --brand-soft: #F3BBB3; --tint: #EDA89F; --tint-ink: #2A2030; --ok: #9FDDBE;
+  --ink: #232838; --ink-soft: #5A6280;
+  --f-sans: "Courier Prime", "Noto Sans Devanagari", "Noto Sans Malayalam", ui-monospace, Menlo, "Courier New", monospace;
+  --f-cond: var(--f-sans);
+  --f-slab: "Alfa Slab One", "Rockwell", Georgia, "Noto Sans Devanagari", "Noto Sans Malayalam", serif;
+  --f-hand: "Caveat", "Segoe Script", "Noto Sans Devanagari", "Noto Sans Malayalam", cursive;
+}
+body { background: var(--bg); background-image: none; color: var(--text); font-family: var(--f-sans); }
+.mark, .lede, .page, #splash .sname { font-family: var(--f-slab); font-weight: 400; color: var(--text); text-transform: none; letter-spacing: 0; }
+.mark { font-size: 1.5rem; }
+.logo rect { fill: #EDA89F; }
+.lede, .page { line-height: 1.08; }
+.intro, .sub, .lede + p { font-family: var(--f-hand); font-size: 1.45rem; line-height: 1.15; font-weight: 500; color: var(--muted); max-width: 40ch; }
+.cityrow, .cityrow b, .cityrow small { font-family: var(--f-sans); }
+.search { background: var(--card); }
+.search input { color: var(--text); font-family: var(--f-sans); }
+.search input::placeholder { color: var(--muted); }
+.search svg { stroke: var(--muted); }
+.langpick select, .authbtn { background: var(--card-2); color: var(--text); font-family: var(--f-sans); }
+.authbtn.in { background: var(--brand); color: #2A2030; }
+.langpick::after { border-color: var(--muted); }
+
+/* tag-shaped day chips */
+.when { gap: 2px; }
+.wbtn { font-family: var(--f-sans); font-weight: 700; font-size: 0.74rem; letter-spacing: 0; text-transform: none; border-radius: 0; padding: 8px 10px 8px 19px; background: var(--card-2); color: #CAD1E6;
+  -webkit-clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%); clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%); }
+.wbtn[aria-pressed="true"] { background: #D9D6F0; color: var(--ink); }
+.wbtn:hover { color: #fff; }
+.wbtn[aria-pressed="true"]:hover { color: var(--ink); }
+
+.seg { background: var(--card); }
+.seg button { font-family: var(--f-sans); color: var(--muted); background: transparent; }
+.seg button[aria-pressed="true"] { background: #D9D6F0; color: var(--ink); }
+
+/* pastel tickets */
+.tk { background: var(--tc); color: var(--ink); border: 0; border-radius: 10px; box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.7); grid-template-columns: 74px minmax(0, 1fr); }
+.tkw:hover .tk { border-color: transparent; filter: brightness(1.03); }
+.tk::before, .tk::after { left: 66px; width: 16px; height: 16px; background: var(--bg); border: 0; clip-path: none; }
+.tk::before { top: -8px; } .tk::after { bottom: -8px; }
+.stub { background: transparent; border-radius: 0; border-right: 2px dashed rgba(35, 40, 56, 0.4); padding: 12px 2px; }
+.stub .dow, .stub .mon { font-family: var(--f-sans); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.14em; color: var(--ink); text-transform: uppercase; }
+.stub .num { font-family: var(--f-slab); font-weight: 400; font-size: 2.6rem; line-height: 1; color: var(--ink); }
+.tb { position: relative; padding: 14px 34px 14px 16px; gap: 4px; }
+.stamprow { justify-content: flex-end; margin: 0 0 2px; }
+.badge { background: transparent; color: #B1473D; border: 2px double #B1473D; border-radius: 3px; padding: 1px 8px; font-family: var(--f-sans); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-4deg); }
+.badge::before { display: none; }
+.title { font-family: var(--f-slab); font-weight: 400; font-size: 1.28rem; line-height: 1.12; color: var(--ink); letter-spacing: 0; }
+.tkw.big .title { font-size: 1.7rem; line-height: 1.05; }
+.where { font-family: var(--f-sans); color: var(--ink); font-size: 0.88rem; }
+.where b { font-family: var(--f-sans); font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.sign { font-family: var(--f-hand); font-size: 1.3rem; line-height: 1; color: var(--ink-soft); }
+.seats b { font-family: var(--f-sans); font-weight: 700; font-size: 0.8rem; color: var(--ink); }
+.holes i { border: 2px solid var(--ink-soft); width: 11px; height: 11px; background: transparent; }
+.holes i.on { background: var(--ink-soft); border-color: var(--ink-soft); }
+.bar { position: absolute; right: 9px; top: 12px; bottom: 12px; margin: 0; display: flex; align-items: center; }
+.bar i { display: none; }
+.bar span { writing-mode: vertical-rl; font-family: var(--f-sans); font-size: 0.68rem; font-weight: 400; letter-spacing: 0.2em; color: rgba(35, 40, 56, 0.55); }
+
+/* empty state, sheet and form */
+.empty { border-color: #4A5575; color: var(--muted); border-radius: 12px; }
+.sheet { background: #F1F0F9; color: var(--ink); border: 0; border-radius: 12px; }
+.sheet .f > span { font-family: var(--f-hand); font-size: 1.5rem; font-weight: 700; line-height: 1; color: var(--ink); }
+.sheet .f input, .sheet .f select, .sheet .f textarea { font-family: var(--f-sans); background: transparent; color: var(--ink); border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 8px 2px; }
+.sheet .f input::placeholder, .sheet .f textarea::placeholder { color: #8C93AB; }
+.sheet .f input:focus, .sheet .f textarea:focus { border-bottom-color: #B1473D; outline: none; }
+.sheet .linkbtn, .sheet .pinst, .sheet .back { font-family: var(--f-sans); }
+.sheet .linkbtn { color: #B1473D; }
+.sheet .pinst { color: var(--ink-soft); }
+.slip { font-family: var(--f-sans); font-weight: 700; background: var(--brand); color: #2A2030; border-radius: 999px; }
+.slip:hover { background: var(--brand-hover); }
+.slip[disabled] { background: var(--card-2); color: var(--muted); }
+.slip.alt { background: var(--card-2); color: var(--text); }
+.back, .linkbtn { color: var(--brand-soft); }
+.chipbtn { background: #D9D6F0; color: var(--ink); font-family: var(--f-sans); }
+.chipbtn.alt, .sharerow2 .chipbtn.alt { background: var(--card-2); color: var(--text); }
+.share { background: var(--card); color: var(--text); }
+.share input { background: #F1F0F9; color: var(--ink); font-family: var(--f-sans); }
+.authgo { color: #2A2030; font-family: var(--f-sans); }
+.authswap { font-family: var(--f-sans); color: #B1473D; }
+.authcard h2 { font-family: var(--f-slab); font-weight: 400; }
+.authcard input { font-family: var(--f-sans); }
+#toast { font-family: var(--f-sans); }
+.mchips span, .mchips .chip { font-family: var(--f-sans); }
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#BC3F3F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F6F1E2" stroke-opacity=".35" stroke-width="3"/><circle cx="32" cy="15" r="6.5" fill="#F6F1E2"/><circle cx="17.3" cy="40.5" r="6.5" fill="#F6F1E2"/><circle cx="46.7" cy="40.5" r="6.5" fill="#F6F1E2"/></svg><div class="sname">Gather</div></div>
@@ -1153,7 +1243,7 @@ function pinCard(e) {
     '<div class="pm">' + esc(e.time) + ' \u00B7 ' + esc(e.place) + '</div>' +
     '<div class="ph"><span class="av">' + esc(ini) + '</span><span class="pn">' + esc(hn) + '</span><span class="ps' + (left > 0 ? '' : ' full') + '">' + esc(word) + '</span></div></div>';
 }
-var TCOL = [['#F0503C', '#fff'], ['#16A37F', '#fff'], ['#2F6FE0', '#fff'], ['#FFB020', '#2B1B00'], ['#8B50E0', '#fff'], ['#E8447C', '#fff'], ['#0FA5BA', '#fff']];
+var TCOL = [['#CFE6D6', '#232838'], ['#D9D6F0', '#232838'], ['#F5E7C6', '#232838'], ['#F6D5D3', '#232838'], ['#CFE1F3', '#232838'], ['#E3D3EE', '#232838'], ['#CDEAE8', '#232838']];
 function ticket(e, o) {
   o = o || {};
   var d = parts(e.date);
