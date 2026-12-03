@@ -1616,7 +1616,16 @@ function sendInvites(ev) {
   var done = function () { if (btn) { btn.disabled = false; btn.textContent = t('sendInvite'); } };
   SB.functions.invoke('send-invite', { body: { eventId: String(ev.id), emails: list, link: planLink(ev), subject: t('inviteMsg', { title: ev.title }) } }).then(function (res) {
     done();
-    if (res.error || !res.data || !res.data.ok) { try { console.error('invite error', res.error, res.data); } catch (x) {} toast(t('aSendFail') + (res.data && res.data.error ? ' (' + String(res.data.error).slice(0, 80) + ')' : '')); return; }
+    if (res.error || !res.data || !res.data.ok) {
+      try { console.error('invite error', res.error, res.data); } catch (x) {}
+      var er = res.error, why = res.data && res.data.error ? Promise.resolve(String(res.data.error)) : Promise.resolve('');
+      if (er && er.context && typeof er.context.json === 'function') {
+        var code = er.context.status;
+        why = er.context.json().then(function (j) { return ((j && (j.error || j.message)) || '') + ' [' + code + ']'; }).catch(function () { return '[' + code + ']'; });
+      } else if (er && er.message) { why = Promise.resolve(er.message); }
+      why.then(function (m) { toast(t('aSendFail') + (m ? ' (' + String(m).slice(0, 110) + ')' : '')); clearTimeout(toast.h); toast.h = setTimeout(function () { var el = document.getElementById('toast'); if (el) el.classList.remove('on'); }, 15000); });
+      return;
+    }
     INV = []; drawChips(); toast(t('aSent', { n: res.data.sent }));
   }, function (e) { done(); try { console.error('invite error', e); } catch (x) {} toast(t('aSendFail')); });
 }
