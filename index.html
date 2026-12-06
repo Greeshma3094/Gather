@@ -460,6 +460,47 @@ body.colorful .back, body.colorful .linkbtn, body.colorful .loc { color: #1D1A3A
 .authx { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: #767676; cursor: pointer; padding: 6px 10px; }
 .autherr { color: #B3261E; font-size: 0.86rem; min-height: 1.2em; margin: 0 0 6px; }
 .authswap { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: center; }
+
+/* ---- profiles ---- */
+.pav { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; font-weight: 800; font-size: 1rem; color: #232838; line-height: 1; }
+.pav img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pav.sm { width: 34px; height: 34px; font-size: .9rem; }
+.pav.md { width: 36px; height: 36px; font-size: .95rem; }
+.pav.xl { width: 104px; height: 104px; font-size: 2.4rem; }
+.mebtn { border: 2px solid var(--line); padding: 0; background: none; border-radius: 50%; cursor: pointer; line-height: 0; flex: none; }
+.mebtn[hidden] { display: none; }
+#prof[hidden] { display: none; }
+#prof { position: fixed; inset: 0; z-index: 210; background: rgba(10, 14, 25, .62); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pcard { position: relative; width: 100%; max-width: 420px; max-height: 88vh; max-height: 88dvh; overflow: auto; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 22px; padding: 28px 22px 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+.pclose { position: absolute; top: 8px; right: 10px; border: 0; background: none; color: var(--muted); font-size: 1.7rem; line-height: 1; cursor: pointer; padding: 6px 10px; }
+.phead { text-align: center; margin-bottom: 14px; }
+.phead .pav { margin-bottom: 10px; }
+.phead h2 { margin: 0; font-size: 1.45rem; font-weight: 800; overflow-wrap: anywhere; }
+.pjob { font-weight: 700; margin-top: 2px; }
+.pcity { color: var(--muted); font-size: .92rem; margin-top: 2px; }
+.pbio { background: var(--card-2); border-radius: 16px; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.pbio.none { color: var(--muted); }
+.pchips { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 4px; }
+.pchips span { padding: 4px 12px; border-radius: 999px; font-size: .82rem; font-weight: 700; color: #232838; }
+.pcard .actions { margin-top: 16px; }
+.ptitle { margin: 0 0 6px; font-size: 1.3rem; font-weight: 800; text-align: center; }
+.pintro { font-family: var(--f-hand); font-size: 1.35rem; line-height: 1.15; color: var(--muted); text-align: center; margin: 0 0 12px; }
+.photo { display: flex; align-items: center; gap: 16px; margin: 10px 0 16px; justify-content: center; }
+.plink { color: var(--brand); font-weight: 700; cursor: pointer; }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+#profForm .f { margin-bottom: 12px; }
+.perr { color: #F6D5D3; font-size: .88rem; min-height: 1.2em; margin: 0 0 6px; }
+.who { margin: 14px 0; }
+.who > b { display: block; font-size: .85rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.pplist { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp, .plinkbtn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 700; font-size: .88rem; border-radius: 999px; padding: 4px 14px 4px 4px; cursor: pointer; max-width: 100%; }
+.pp em { font-style: normal; font-size: .7rem; color: var(--muted); font-weight: 700; }
+.ppn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pnone { color: var(--muted); font-size: .88rem; margin: 8px 0 0; }
+#profForm .f { display: block; margin-bottom: 12px; }
+#profForm .f > span { display: block; margin: 0 0 5px 2px; font-size: .82rem; font-weight: 700; color: var(--muted); }
+#profForm .f input, #profForm .f textarea { background: var(--bg); border: 1px solid var(--line); }
+#profForm .f textarea { min-height: 96px; resize: none; }
 /* ---- Gather: night-navy page, pastel tickets, typewriter + handwriting ---- */
 :root {
   color-scheme: dark;
@@ -572,7 +613,7 @@ body { background: var(--bg); background-image: none; color: var(--text); font-f
 <div class="app">
   <header class="top">
     <h1 class="mark"><svg class="logo sm" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#BC3F3F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F6F1E2" stroke-opacity=".35" stroke-width="3"/><circle cx="32" cy="15" r="6.5" fill="#F6F1E2"/><circle cx="17.3" cy="40.5" r="6.5" fill="#F6F1E2"/><circle cx="46.7" cy="40.5" r="6.5" fill="#F6F1E2"/></svg><span>Gather</span></h1>
-    <div class="topr"><button type="button" class="authbtn" id="authbtn" data-authact="open"></button><label class="langpick"><select id="lang"></select></label></div>
+    <div class="topr"><button type="button" class="mebtn" id="mebtn" data-prof="__me" hidden></button><button type="button" class="authbtn" id="authbtn" data-authact="open"></button><label class="langpick"><select id="lang"></select></label></div>
   </header>
   <div class="search" id="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search"></div>
   <button type="button" class="loc" id="loc" data-loc></button>
@@ -589,6 +630,7 @@ body { background: var(--bg); background-image: none; color: var(--text); font-f
   </div>
 </nav>
 <div id="auth" hidden></div>
+<div id="prof" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -599,6 +641,7 @@ var I = {
 en: {
   search: "Search plans or places…",
   aSending: "Sending…", aSent: "Invitations sent to {n}", aSendFail: "Couldn't send the invitations. Try again.", aMailNote: "Gather emails the invitation for you.",
+  pMy: "My profile", pEdit: "Edit profile", pSave: "Save profile", pSaved: "Profile saved", pPhoto: "Add a photo", pChange: "Change photo", pJob: "What you do", pJobPh: "Designer, student, nurse…", pCity: "Where you live", pBio: "About you", pBioPh: "A few lines so people know who to expect", pInt: "Interests", pIntPh: "hiking, board games, chai", pGoing: "Who's going", pNoOne: "No one else yet", pNoBio: "No details yet.", pPhotoErr: "Couldn't upload the photo", pIntro: "Add a photo and a few lines so people know who they're meeting.", pSkip: "Skip for now",
   aIn: "Sign in", aUp: "Create account", aEmail: "Email", aPass: "Password (6+ characters)", aName: "Your name", aOut: "Sign out", aToUp: "New here? Create an account", aToIn: "Already have an account? Sign in", aNeed: "Please sign in first", aErr: "That didn't work. Check your details and try again.", aCheck: "Check your email to confirm your account, then sign in.",
   delSure: "Yes, delete it", delNo: "Keep it", tDeleted: "Plan deleted",
   emailPh: "Friends' email addresses, separated by commas", sendInvite: "Email invite", badEmail: "Please check the email addresses.", copyMsg: "Copy message", mailNote: "Opens your email app. Gather doesn't send the email itself.",
@@ -640,6 +683,7 @@ en: {
 hi: {
   search: "प्लान या जगह खोजें…",
   aSending: "भेज रहे हैं…", aSent: "{n} को निमंत्रण भेज दिए गए", aSendFail: "निमंत्रण नहीं भेजे जा सके। फिर कोशिश करें।", aMailNote: "Gather आपके लिए निमंत्रण ईमेल भेजता है।",
+  pMy: "मेरी प्रोफ़ाइल", pEdit: "प्रोफ़ाइल बदलें", pSave: "प्रोफ़ाइल सेव करें", pSaved: "प्रोफ़ाइल सेव हो गई", pPhoto: "फ़ोटो जोड़ें", pChange: "फ़ोटो बदलें", pJob: "आप क्या करते हैं", pJobPh: "डिज़ाइनर, छात्र, नर्स…", pCity: "आप कहाँ रहते हैं", pBio: "आपके बारे में", pBioPh: "कुछ पंक्तियाँ, ताकि लोग जान सकें कि किससे मिलेंगे", pInt: "रुचियाँ", pIntPh: "ट्रेकिंग, बोर्ड गेम, चाय", pGoing: "कौन आ रहा है", pNoOne: "अभी और कोई नहीं", pNoBio: "अभी कोई जानकारी नहीं।", pPhotoErr: "फ़ोटो अपलोड नहीं हो सकी", pIntro: "एक फ़ोटो और कुछ पंक्तियाँ जोड़ें, ताकि लोग जानें कि वे किससे मिल रहे हैं।", pSkip: "अभी छोड़ें",
   aIn: "साइन इन", aUp: "खाता बनाएँ", aEmail: "ईमेल", aPass: "पासवर्ड (कम से कम 6 अक्षर)", aName: "आपका नाम", aOut: "साइन आउट", aToUp: "नए हैं? खाता बनाएँ", aToIn: "पहले से खाता है? साइन इन करें", aNeed: "पहले साइन इन करें", aErr: "यह नहीं हुआ। अपनी जानकारी जाँचकर फिर कोशिश करें।", aCheck: "खाता पक्का करने के लिए अपना ईमेल देखें, फिर साइन इन करें।",
   delSure: "हाँ, हटाएँ", delNo: "रहने दें", tDeleted: "प्लान हटा दिया गया",
   emailPh: "दोस्तों के ईमेल पते, कॉमा से अलग करें", sendInvite: "ईमेल से बुलाएँ", badEmail: "कृपया ईमेल पते जाँचें।", copyMsg: "संदेश कॉपी करें", mailNote: "यह आपका ईमेल ऐप खोलता है। Gather खुद ईमेल नहीं भेजता।",
@@ -681,6 +725,7 @@ hi: {
 ml: {
   search: "പ്ലാനുകളോ സ്ഥലങ്ങളോ തിരയുക…",
   aSending: "അയയ്ക്കുന്നു…", aSent: "{n} പേർക്ക് ക്ഷണം അയച്ചു", aSendFail: "ക്ഷണം അയയ്ക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കൂ.", aMailNote: "Gather നിങ്ങൾക്കായി ക്ഷണ ഇമെയിൽ അയയ്ക്കുന്നു.",
+  pMy: "എന്റെ പ്രൊഫൈൽ", pEdit: "പ്രൊഫൈൽ എഡിറ്റ് ചെയ്യുക", pSave: "പ്രൊഫൈൽ സേവ് ചെയ്യുക", pSaved: "പ്രൊഫൈൽ സേവ് ചെയ്തു", pPhoto: "ഫോട്ടോ ചേർക്കുക", pChange: "ഫോട്ടോ മാറ്റുക", pJob: "നിങ്ങൾ എന്ത് ചെയ്യുന്നു", pJobPh: "ഡിസൈനർ, വിദ്യാർത്ഥി, നഴ്സ്…", pCity: "നിങ്ങൾ താമസിക്കുന്നത്", pBio: "നിങ്ങളെക്കുറിച്ച്", pBioPh: "ആരെയാണ് കാണാൻ പോകുന്നതെന്ന് അറിയാൻ ഏതാനും വരികൾ", pInt: "താൽപര്യങ്ങൾ", pIntPh: "ട്രെക്കിങ്, ബോർഡ് ഗെയിം, ചായ", pGoing: "ആരൊക്കെ വരുന്നു", pNoOne: "ഇതുവരെ വേറെ ആരുമില്ല", pNoBio: "ഇതുവരെ വിവരങ്ങളില്ല.", pPhotoErr: "ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല", pIntro: "ഒരു ഫോട്ടോയും ഏതാനും വരികളും ചേർക്കൂ, ആരെയാണ് കാണുന്നതെന്ന് മറ്റുള്ളവർ അറിയട്ടെ.", pSkip: "ഇപ്പോൾ വേണ്ട",
   aIn: "സൈൻ ഇൻ", aUp: "അക്കൗണ്ട് ഉണ്ടാക്കുക", aEmail: "ഇമെയിൽ", aPass: "പാസ്‌വേഡ് (കുറഞ്ഞത് 6 അക്ഷരം)", aName: "നിങ്ങളുടെ പേര്", aOut: "സൈൻ ഔട്ട്", aToUp: "പുതിയതാണോ? അക്കൗണ്ട് ഉണ്ടാക്കുക", aToIn: "അക്കൗണ്ട് ഉണ്ടോ? സൈൻ ഇൻ ചെയ്യുക", aNeed: "ആദ്യം സൈൻ ഇൻ ചെയ്യൂ", aErr: "ഇത് നടന്നില്ല. വിവരങ്ങൾ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കൂ.", aCheck: "അക്കൗണ്ട് സ്ഥിരീകരിക്കാൻ ഇമെയിൽ നോക്കൂ, എന്നിട്ട് സൈൻ ഇൻ ചെയ്യൂ.",
   delSure: "അതെ, ഇല്ലാതാക്കൂ", delNo: "വേണ്ട", tDeleted: "പ്ലാൻ ഇല്ലാതാക്കി",
   emailPh: "സുഹൃത്തുക്കളുടെ ഇമെയിൽ വിലാസങ്ങൾ, കോമ ഇട്ട് വേർതിരിക്കുക", sendInvite: "ഇമെയിൽ ക്ഷണം", badEmail: "ഇമെയിൽ വിലാസങ്ങൾ പരിശോധിക്കുക.", copyMsg: "സന്ദേശം പകർത്തുക", mailNote: "ഇത് നിങ്ങളുടെ ഇമെയിൽ ആപ്പ് തുറക്കും. Gather ഇമെയിൽ അയയ്ക്കില്ല.",
@@ -722,6 +767,7 @@ ml: {
 et: {
   search: "Otsi plaane või kohti…",
   aSending: "Saadan…", aSent: "Kutsed saadetud: {n}", aSendFail: "Kutsete saatmine ebaõnnestus. Proovi uuesti.", aMailNote: "Gather saadab kutse e-kirjaga sinu eest.",
+  pMy: "Minu profiil", pEdit: "Muuda profiili", pSave: "Salvesta profiil", pSaved: "Profiil salvestatud", pPhoto: "Lisa foto", pChange: "Vaheta foto", pJob: "Mida sa teed", pJobPh: "Disainer, üliõpilane, õde…", pCity: "Kus sa elad", pBio: "Sinust", pBioPh: "Mõni rida, et inimesed teaksid, keda oodata", pInt: "Huvid", pIntPh: "matkamine, lauamängud, tšai", pGoing: "Kes tulevad", pNoOne: "Rohkem veel kedagi pole", pNoBio: "Infot veel pole.", pPhotoErr: "Foto üleslaadimine ebaõnnestus", pIntro: "Lisa foto ja mõni rida, et inimesed teaksid, kellega kohtuvad.", pSkip: "Jäta praegu vahele",
   aIn: "Logi sisse", aUp: "Loo konto", aEmail: "E-post", aPass: "Parool (vähemalt 6 märki)", aName: "Sinu nimi", aOut: "Logi välja", aToUp: "Uus siin? Loo konto", aToIn: "Konto juba olemas? Logi sisse", aNeed: "Palun logi esmalt sisse", aErr: "See ei õnnestunud. Kontrolli andmeid ja proovi uuesti.", aCheck: "Konto kinnitamiseks vaata oma e-posti, seejärel logi sisse.",
   delSure: "Jah, kustuta", delNo: "Jäta alles", tDeleted: "Plaan kustutatud",
   emailPh: "Sõprade e-posti aadressid, komadega eraldatud", sendInvite: "Saada kutse e-postiga", badEmail: "Kontrolli e-posti aadresse.", copyMsg: "Kopeeri sõnum", mailNote: "Avab sinu e-posti rakenduse. Gather ise kirja ei saada.",
@@ -763,6 +809,7 @@ et: {
 ru: {
   search: "Поиск планов или мест…",
   aSending: "Отправка…", aSent: "Приглашения отправлены: {n}", aSendFail: "Не удалось отправить приглашения. Попробуйте снова.", aMailNote: "Gather сам отправит приглашение по email.",
+  pMy: "Мой профиль", pEdit: "Изменить профиль", pSave: "Сохранить профиль", pSaved: "Профиль сохранён", pPhoto: "Добавить фото", pChange: "Сменить фото", pJob: "Чем вы занимаетесь", pJobPh: "Дизайнер, студент, медсестра…", pCity: "Где вы живёте", pBio: "О себе", pBioPh: "Пара строк, чтобы люди знали, кого ждать", pInt: "Интересы", pIntPh: "походы, настолки, чай", pGoing: "Кто идёт", pNoOne: "Пока больше никого", pNoBio: "Пока нет данных.", pPhotoErr: "Не удалось загрузить фото", pIntro: "Добавьте фото и пару строк, чтобы люди знали, с кем встречаются.", pSkip: "Пропустить",
   aIn: "Войти", aUp: "Создать аккаунт", aEmail: "Эл. почта", aPass: "Пароль (от 6 символов)", aName: "Ваше имя", aOut: "Выйти", aToUp: "Впервые здесь? Создайте аккаунт", aToIn: "Уже есть аккаунт? Войти", aNeed: "Сначала войдите", aErr: "Не получилось. Проверьте данные и попробуйте снова.", aCheck: "Подтвердите аккаунт по ссылке в письме, затем войдите.",
   delSure: "Да, удалить", delNo: "Оставить", tDeleted: "План удалён",
   emailPh: "Email друзей через запятую", sendInvite: "Пригласить по email", badEmail: "Проверьте адреса email.", copyMsg: "Копировать сообщение", mailNote: "Откроется ваша почта. Gather сам письмо не отправляет.",
@@ -804,6 +851,7 @@ ru: {
 fi: {
   search: "Hae suunnitelmia tai paikkoja…",
   aSending: "Lähetetään…", aSent: "Kutsut lähetetty: {n}", aSendFail: "Kutsujen lähetys epäonnistui. Yritä uudelleen.", aMailNote: "Gather lähettää kutsun sähköpostilla puolestasi.",
+  pMy: "Oma profiili", pEdit: "Muokkaa profiilia", pSave: "Tallenna profiili", pSaved: "Profiili tallennettu", pPhoto: "Lisää kuva", pChange: "Vaihda kuva", pJob: "Mitä teet", pJobPh: "Suunnittelija, opiskelija, sairaanhoitaja…", pCity: "Missä asut", pBio: "Sinusta", pBioPh: "Muutama rivi, jotta ihmiset tietävät keitä odottaa", pInt: "Kiinnostuksen kohteet", pIntPh: "vaellus, lautapelit, chai", pGoing: "Ketkä tulevat", pNoOne: "Ei vielä muita", pNoBio: "Ei vielä tietoja.", pPhotoErr: "Kuvan lataus epäonnistui", pIntro: "Lisää kuva ja pari riviä, jotta ihmiset tietävät keitä tapaavat.", pSkip: "Ohita nyt",
   aIn: "Kirjaudu sisään", aUp: "Luo tili", aEmail: "Sähköposti", aPass: "Salasana (vähintään 6 merkkiä)", aName: "Nimesi", aOut: "Kirjaudu ulos", aToUp: "Uusi täällä? Luo tili", aToIn: "Onko sinulla jo tili? Kirjaudu sisään", aNeed: "Kirjaudu ensin sisään", aErr: "Se ei onnistunut. Tarkista tiedot ja yritä uudelleen.", aCheck: "Vahvista tilisi sähköpostista ja kirjaudu sitten sisään.",
   delSure: "Kyllä, poista", delNo: "Säilytä", tDeleted: "Suunnitelma poistettu",
   emailPh: "Ystävien sähköpostiosoitteet pilkulla erotettuna", sendInvite: "Lähetä kutsu sähköpostilla", badEmail: "Tarkista sähköpostiosoitteet.", copyMsg: "Kopioi viesti", mailNote: "Avaa sähköpostisovelluksesi. Gather ei lähetä viestiä itse.",
@@ -845,6 +893,7 @@ fi: {
 sv: {
   search: "Sök planer eller platser…",
   aSending: "Skickar…", aSent: "Inbjudningar skickade: {n}", aSendFail: "Det gick inte att skicka inbjudningarna. Försök igen.", aMailNote: "Gather skickar inbjudan via e-post åt dig.",
+  pMy: "Min profil", pEdit: "Redigera profil", pSave: "Spara profil", pSaved: "Profilen sparad", pPhoto: "Lägg till foto", pChange: "Byt foto", pJob: "Vad du gör", pJobPh: "Designer, student, sjuksköterska…", pCity: "Var du bor", pBio: "Om dig", pBioPh: "Några rader så att folk vet vem de ska träffa", pInt: "Intressen", pIntPh: "vandring, brädspel, chai", pGoing: "Vem kommer", pNoOne: "Ingen annan ännu", pNoBio: "Inga uppgifter ännu.", pPhotoErr: "Det gick inte att ladda upp fotot", pIntro: "Lägg till ett foto och några rader så att folk vet vem de träffar.", pSkip: "Hoppa över",
   aIn: "Logga in", aUp: "Skapa konto", aEmail: "E-post", aPass: "Lösenord (minst 6 tecken)", aName: "Ditt namn", aOut: "Logga ut", aToUp: "Ny här? Skapa ett konto", aToIn: "Har du redan ett konto? Logga in", aNeed: "Logga in först", aErr: "Det gick inte. Kontrollera uppgifterna och försök igen.", aCheck: "Bekräfta ditt konto via e-posten och logga sedan in.",
   delSure: "Ja, ta bort", delNo: "Behåll", tDeleted: "Planen borttagen",
   emailPh: "Vännernas e-postadresser, separerade med komma", sendInvite: "Bjud in via e-post", badEmail: "Kontrollera e-postadresserna.", copyMsg: "Kopiera meddelande", mailNote: "Öppnar din e-postapp. Gather skickar inte mejlet själv.",
@@ -886,6 +935,7 @@ sv: {
 de: {
   search: "Pläne oder Orte suchen…",
   aSending: "Wird gesendet…", aSent: "Einladungen gesendet: {n}", aSendFail: "Die Einladungen konnten nicht gesendet werden. Versuche es erneut.", aMailNote: "Gather verschickt die Einladung per E-Mail für dich.",
+  pMy: "Mein Profil", pEdit: "Profil bearbeiten", pSave: "Profil speichern", pSaved: "Profil gespeichert", pPhoto: "Foto hinzufügen", pChange: "Foto ändern", pJob: "Was du machst", pJobPh: "Designerin, Student, Pfleger…", pCity: "Wo du wohnst", pBio: "Über dich", pBioPh: "Ein paar Zeilen, damit andere wissen, wen sie treffen", pInt: "Interessen", pIntPh: "Wandern, Brettspiele, Chai", pGoing: "Wer kommt", pNoOne: "Noch niemand sonst", pNoBio: "Noch keine Angaben.", pPhotoErr: "Das Foto konnte nicht hochgeladen werden", pIntro: "Füge ein Foto und ein paar Zeilen hinzu, damit andere wissen, wen sie treffen.", pSkip: "Vorerst überspringen",
   aIn: "Anmelden", aUp: "Konto erstellen", aEmail: "E-Mail", aPass: "Passwort (mind. 6 Zeichen)", aName: "Dein Name", aOut: "Abmelden", aToUp: "Neu hier? Konto erstellen", aToIn: "Schon ein Konto? Anmelden", aNeed: "Bitte zuerst anmelden", aErr: "Das hat nicht geklappt. Prüfe deine Angaben und versuche es erneut.", aCheck: "Bestätige dein Konto per E-Mail und melde dich dann an.",
   delSure: "Ja, löschen", delNo: "Behalten", tDeleted: "Plan gelöscht",
   emailPh: "E-Mail-Adressen deiner Freunde, durch Komma getrennt", sendInvite: "Per E-Mail einladen", badEmail: "Bitte prüfe die E-Mail-Adressen.", copyMsg: "Nachricht kopieren", mailNote: "Öffnet deine E-Mail-App. Gather versendet die E-Mail nicht selbst.",
@@ -927,6 +977,7 @@ de: {
 fr: {
   search: "Rechercher des plans ou des lieux…",
   aSending: "Envoi…", aSent: "Invitations envoyées : {n}", aSendFail: "Impossible d'envoyer les invitations. Réessayez.", aMailNote: "Gather envoie l'invitation par e-mail pour vous.",
+  pMy: "Mon profil", pEdit: "Modifier le profil", pSave: "Enregistrer le profil", pSaved: "Profil enregistré", pPhoto: "Ajouter une photo", pChange: "Changer de photo", pJob: "Ce que vous faites", pJobPh: "Designer, étudiant, infirmière…", pCity: "Où vous habitez", pBio: "À propos de vous", pBioPh: "Quelques lignes pour que l'on sache qui attendre", pInt: "Centres d'intérêt", pIntPh: "randonnée, jeux de société, chai", pGoing: "Qui vient", pNoOne: "Personne d'autre pour l'instant", pNoBio: "Aucun détail pour l'instant.", pPhotoErr: "Impossible d'envoyer la photo", pIntro: "Ajoutez une photo et quelques lignes pour que l'on sache qui l'on rencontre.", pSkip: "Passer pour l'instant",
   aIn: "Se connecter", aUp: "Créer un compte", aEmail: "E-mail", aPass: "Mot de passe (6 caractères min.)", aName: "Votre nom", aOut: "Se déconnecter", aToUp: "Nouveau ? Créez un compte", aToIn: "Déjà un compte ? Se connecter", aNeed: "Connectez-vous d'abord", aErr: "Ça n'a pas marché. Vérifiez vos informations et réessayez.", aCheck: "Confirmez votre compte par e-mail, puis connectez-vous.",
   delSure: "Oui, supprimer", delNo: "Garder", tDeleted: "Plan supprimé",
   emailPh: "Adresses e-mail des amis, séparées par des virgules", sendInvite: "Inviter par e-mail", badEmail: "Vérifiez les adresses e-mail.", copyMsg: "Copier le message", mailNote: "Ouvre votre application e-mail. Gather n'envoie pas l'e-mail lui-même.",
@@ -968,6 +1019,7 @@ fr: {
 es: {
   search: "Buscar planes o lugares…",
   aSending: "Enviando…", aSent: "Invitaciones enviadas: {n}", aSendFail: "No se pudieron enviar las invitaciones. Inténtalo de nuevo.", aMailNote: "Gather envía la invitación por correo por ti.",
+  pMy: "Mi perfil", pEdit: "Editar perfil", pSave: "Guardar perfil", pSaved: "Perfil guardado", pPhoto: "Añadir foto", pChange: "Cambiar foto", pJob: "A qué te dedicas", pJobPh: "Diseñadora, estudiante, enfermero…", pCity: "Dónde vives", pBio: "Sobre ti", pBioPh: "Unas líneas para que sepan a quién esperar", pInt: "Intereses", pIntPh: "senderismo, juegos de mesa, chai", pGoing: "Quién va", pNoOne: "Nadie más todavía", pNoBio: "Aún no hay detalles.", pPhotoErr: "No se pudo subir la foto", pIntro: "Añade una foto y unas líneas para que sepan a quién van a conocer.", pSkip: "Omitir por ahora",
   aIn: "Iniciar sesión", aUp: "Crear cuenta", aEmail: "Correo electrónico", aPass: "Contraseña (mín. 6 caracteres)", aName: "Tu nombre", aOut: "Cerrar sesión", aToUp: "¿Nuevo? Crea una cuenta", aToIn: "¿Ya tienes cuenta? Inicia sesión", aNeed: "Inicia sesión primero", aErr: "No funcionó. Revisa tus datos e inténtalo de nuevo.", aCheck: "Confirma tu cuenta por correo y luego inicia sesión.",
   delSure: "Sí, eliminar", delNo: "Conservar", tDeleted: "Plan eliminado",
   emailPh: "Correos de tus amigos, separados por comas", sendInvite: "Invitar por correo", badEmail: "Revisa las direcciones de correo.", copyMsg: "Copiar mensaje", mailNote: "Abre tu app de correo. Gather no envía el correo por sí mismo.",
@@ -1009,6 +1061,7 @@ es: {
 it: {
   search: "Cerca piani o luoghi…",
   aSending: "Invio…", aSent: "Inviti inviati: {n}", aSendFail: "Impossibile inviare gli inviti. Riprova.", aMailNote: "Gather invia l'invito via email per te.",
+  pMy: "Il mio profilo", pEdit: "Modifica profilo", pSave: "Salva profilo", pSaved: "Profilo salvato", pPhoto: "Aggiungi una foto", pChange: "Cambia foto", pJob: "Cosa fai", pJobPh: "Designer, studente, infermiere…", pCity: "Dove vivi", pBio: "Su di te", pBioPh: "Qualche riga per far sapere chi aspettarsi", pInt: "Interessi", pIntPh: "escursioni, giochi da tavolo, chai", pGoing: "Chi viene", pNoOne: "Nessun altro per ora", pNoBio: "Ancora nessun dettaglio.", pPhotoErr: "Impossibile caricare la foto", pIntro: "Aggiungi una foto e qualche riga per far sapere chi incontreranno.", pSkip: "Salta per ora",
   aIn: "Accedi", aUp: "Crea account", aEmail: "Email", aPass: "Password (min. 6 caratteri)", aName: "Il tuo nome", aOut: "Esci", aToUp: "Sei nuovo? Crea un account", aToIn: "Hai già un account? Accedi", aNeed: "Accedi prima", aErr: "Non ha funzionato. Controlla i dati e riprova.", aCheck: "Conferma il tuo account via email, poi accedi.",
   delSure: "Sì, elimina", delNo: "Tienilo", tDeleted: "Piano eliminato",
   emailPh: "Email degli amici, separate da virgole", sendInvite: "Invita via email", badEmail: "Controlla gli indirizzi email.", copyMsg: "Copia il messaggio", mailNote: "Apre la tua app di posta. Gather non invia l'email da sé.",
@@ -1050,6 +1103,7 @@ it: {
 pt: {
   search: "Buscar planos ou lugares…",
   aSending: "A enviar…", aSent: "Convites enviados: {n}", aSendFail: "Não foi possível enviar os convites. Tente de novo.", aMailNote: "O Gather envia o convite por e-mail por si.",
+  pMy: "O meu perfil", pEdit: "Editar perfil", pSave: "Guardar perfil", pSaved: "Perfil guardado", pPhoto: "Adicionar foto", pChange: "Mudar foto", pJob: "O que faz", pJobPh: "Designer, estudante, enfermeira…", pCity: "Onde vive", pBio: "Sobre si", pBioPh: "Algumas linhas para as pessoas saberem quem esperar", pInt: "Interesses", pIntPh: "caminhadas, jogos de tabuleiro, chai", pGoing: "Quem vai", pNoOne: "Ainda mais ninguém", pNoBio: "Ainda sem detalhes.", pPhotoErr: "Não foi possível enviar a foto", pIntro: "Adicione uma foto e algumas linhas para as pessoas saberem quem vão conhecer.", pSkip: "Saltar por agora",
   aIn: "Entrar", aUp: "Criar conta", aEmail: "E-mail", aPass: "Palavra-passe (mín. 6 caracteres)", aName: "O seu nome", aOut: "Sair", aToUp: "Novo aqui? Crie uma conta", aToIn: "Já tem conta? Entrar", aNeed: "Entre primeiro", aErr: "Não funcionou. Verifique os dados e tente de novo.", aCheck: "Confirme a sua conta por e-mail e depois entre.",
   delSure: "Sim, excluir", delNo: "Manter", tDeleted: "Plano excluído",
   emailPh: "E-mails dos amigos, separados por vírgulas", sendInvite: "Convidar por e-mail", badEmail: "Confira os endereços de e-mail.", copyMsg: "Copiar mensagem", mailNote: "Abre seu app de e-mail. O Gather não envia o e-mail sozinho.",
@@ -1091,6 +1145,7 @@ pt: {
 pl: {
   search: "Szukaj planów lub miejsc…",
   aSending: "Wysyłanie…", aSent: "Wysłano zaproszenia: {n}", aSendFail: "Nie udało się wysłać zaproszeń. Spróbuj ponownie.", aMailNote: "Gather wyśle zaproszenie e-mailem za Ciebie.",
+  pMy: "Mój profil", pEdit: "Edytuj profil", pSave: "Zapisz profil", pSaved: "Profil zapisany", pPhoto: "Dodaj zdjęcie", pChange: "Zmień zdjęcie", pJob: "Czym się zajmujesz", pJobPh: "Projektantka, student, pielęgniarz…", pCity: "Gdzie mieszkasz", pBio: "O Tobie", pBioPh: "Kilka zdań, żeby inni wiedzieli, kogo się spodziewać", pInt: "Zainteresowania", pIntPh: "wędrówki, gry planszowe, chai", pGoing: "Kto idzie", pNoOne: "Jeszcze nikogo więcej", pNoBio: "Brak informacji.", pPhotoErr: "Nie udało się przesłać zdjęcia", pIntro: "Dodaj zdjęcie i kilka zdań, żeby inni wiedzieli, kogo spotkają.", pSkip: "Pomiń na razie",
   aIn: "Zaloguj się", aUp: "Utwórz konto", aEmail: "E-mail", aPass: "Hasło (min. 6 znaków)", aName: "Twoje imię", aOut: "Wyloguj się", aToUp: "Nowy tu? Utwórz konto", aToIn: "Masz już konto? Zaloguj się", aNeed: "Najpierw się zaloguj", aErr: "To nie zadziałało. Sprawdź dane i spróbuj ponownie.", aCheck: "Potwierdź konto w e-mailu, a potem się zaloguj.",
   delSure: "Tak, usuń", delNo: "Zostaw", tDeleted: "Plan usunięty",
   emailPh: "Adresy e-mail znajomych, oddzielone przecinkami", sendInvite: "Zaproś e-mailem", badEmail: "Sprawdź adresy e-mail.", copyMsg: "Kopiuj wiadomość", mailNote: "Otwiera Twoją aplikację pocztową. Gather sam nie wysyła e-maili.",
@@ -1430,10 +1485,10 @@ function viewDetail(e) {
     '<div class="rows">' +
       '<div><span>' + esc(t('rWhen')) + '</span><span>' + esc(d.long) + ', ' + esc(e.time) + '</span></div>' +
       '<div><span>' + esc(t('rWhere')) + '</span><span>' + esc(e.place) + ', ' + esc(e.city) + '</span></div>' +
-      '<div><span>' + esc(t('rHost')) + '</span><span>' + esc(hostName(e)) + '</span></div>' +
+      '<div><span>' + esc(t('rHost')) + '</span><span>' + hostCell(e) + '</span></div>' +
       '<div><span>' + esc(t('rSpots')) + '</span><span>' + esc(mine ? t('inOf', { a: e.going, b: e.cap }) : (left > 0 ? t('leftN', { n: left }) : t('noneLeft'))) + '</span></div>' +
     '</div>' +
-    '<div class="sticky"><b>' + esc(mine ? t('yourNote') : t('fromName', { name: e.host })) + '</b>' + esc(e.desc || t('noDetails')) + '</div>' +
+    whoBlock(e) + '<div class="sticky"><b>' + esc(mine ? t('yourNote') : t('fromName', { name: e.host })) + '</b>' + esc(e.desc || t('noDetails')) + '</div>' +
     '<div class="actions">' + act + edit + mapl + cancel + del + '</div>' + shareBlock(e) + '</div>';
 }
 
@@ -1498,7 +1553,7 @@ function render() {
   else if (detail && detail.host === 'You') {
     S.editing = String(detail.id);
     html = viewHost() + '<div class="rows" style="margin-top:14px"><div><span>' + esc(t('rSpots')) + '</span><span>' + esc(t('inOf', { a: detail.going, b: detail.cap })) + '</span></div></div>' +
-      '<div style="margin-top:14px">' + shareBlock(detail) + '</div>' +
+      whoBlock(detail) + '<div style="margin-top:14px">' + shareBlock(detail) + '</div>' +
       (LIVE ? '<div class="delbox" id="delbox">' + delHtml(detail.id, S.confirmDel === String(detail.id)) + '</div>' : '');
   }
   else if (detail) { S.editing = null; html = viewDetail(detail); }
@@ -1709,15 +1764,141 @@ function rebuild() {
   if (!((S.tab === 'host' && !S.loc && !S.detail) || S.editing)) render();
   resolveNames();
 }
-function resolveNames() {
-  var ids = [];
-  RAW.forEach(function (e) { if (e.hostId && e.hostId !== ME && !Object.prototype.hasOwnProperty.call(NAMES, e.hostId) && ids.indexOf(e.hostId) < 0) ids.push(e.hostId); });
-  if (!ids.length || !window.__user) return;
-  window.__user.profiles(ids).then(function (ps) {
-    ids.forEach(function (id) { NAMES[id] = (ps && ps[id] && ps[id].name) || ''; });
-    rebuild();
-  }).catch(function () { ids.forEach(function (id) { NAMES[id] = ''; }); });
+var PROF = {}, PEND = {}, PHOTO = null;
+function safeUrl(u) { return typeof u === 'string' && /^https:\/\//.test(u) ? u : ''; }
+function avatarHtml(id, cls) {
+  var p = PROF[id] || {}, nm = String(p.name || NAMES[id] || '?').trim() || '?', u = safeUrl(p.avatar);
+  if (u) return '<span class="pav ' + (cls || '') + '"><img src="' + esc(u) + '" alt=""></span>';
+  return '<span class="pav ' + (cls || '') + '" style="background:' + TCOL[hashOf(String(id || nm)) % TCOL.length][0] + '">' + esc(nm.charAt(0).toUpperCase()) + '</span>';
 }
+function drawMe() {
+  var b = document.getElementById('mebtn'); if (!b) return;
+  b.hidden = !(LIVE && ME);
+  if (ME) { b.innerHTML = avatarHtml(ME, 'sm'); b.setAttribute('aria-label', t('pMy')); }
+}
+function resolveNames() {
+  if (!window.__user) return;
+  var ids = [];
+  function want(id) { if (id && !PROF[id] && !PEND[id] && ids.indexOf(id) < 0) ids.push(id); }
+  RAW.forEach(function (e) { want(e.hostId); });
+  RS.forEach(function (r) { want(r.uid); });
+  want(ME);
+  if (!ids.length) return;
+  ids.forEach(function (id) { PEND[id] = 1; });
+  window.__user.profiles(ids).then(function (ps) {
+    ids.forEach(function (id) { delete PEND[id]; var p = ps && ps[id]; PROF[id] = p || { name: '' }; if (p && p.name) NAMES[id] = p.name; });
+    rebuild();
+  }).catch(function () { ids.forEach(function (id) { delete PEND[id]; PROF[id] = { name: '' }; }); });
+}
+function hostCell(e) {
+  if (!LIVE || !e.hostId || e.host === 'You') return esc(hostName(e));
+  return '<button type="button" class="plinkbtn" data-prof="' + esc(e.hostId) + '">' + avatarHtml(e.hostId, 'sm') + '<span class="ppn">' + esc(hostName(e)) + '</span></button>';
+}
+function whoBlock(e) {
+  if (!LIVE || !ME) return '';
+  var ids = [], others = 0;
+  if (e.hostId) ids.push(e.hostId);
+  RS.forEach(function (r) { if (String(r.eventId) === String(e.id) && ids.indexOf(r.uid) < 0) { ids.push(r.uid); others++; } });
+  var items = ids.map(function (id) {
+    var nm = id === ME ? t('you') : ((PROF[id] && PROF[id].name) || NAMES[id] || t('someone'));
+    return '<button type="button" class="pp" data-prof="' + esc(id) + '">' + avatarHtml(id, 'md') + '<span class="ppn">' + esc(nm) + '</span>' + (id === e.hostId ? '<em>' + esc(t('rHost')) + '</em>' : '') + '</button>';
+  }).join('');
+  return '<div class="who"><b>' + esc(t('pGoing')) + '</b><div class="pplist">' + items + '</div>' + (others ? '' : '<p class="pnone">' + esc(t('pNoOne')) + '</p>') + '</div>';
+}
+function profView(id) {
+  var p = PROF[id] || {}, me = id === ME, nm = p.name || NAMES[id] || t('someone');
+  var ints = String(p.interests || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12);
+  return '<div class="pcard" role="dialog" aria-modal="true"><button type="button" class="pclose" data-profact="close" aria-label="Close">×</button>' +
+    '<div class="phead">' + avatarHtml(id, 'xl') + '<h2>' + esc(nm) + '</h2>' +
+    (p.job ? '<div class="pjob">' + esc(p.job) + '</div>' : '') + (p.city ? '<div class="pcity">' + esc(p.city) + '</div>' : '') + '</div>' +
+    (p.bio ? '<div class="pbio">' + esc(p.bio) + '</div>' : '<div class="pbio none">' + esc(t('pNoBio')) + '</div>') +
+    (ints.length ? '<div class="pchips">' + ints.map(function (x, i) { return '<span style="background:' + TCOL[i % TCOL.length][0] + '">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+    (me ? '<div class="actions"><button type="button" class="slip" data-profact="edit"><span>' + esc(t('pEdit')) + '</span><span>✎</span></button><button type="button" class="linkbtn" data-profact="out">' + esc(t('aOut')) + '</button></div>' : '') + '</div>';
+}
+function showProfile(id) { var el = document.getElementById('prof'); el.innerHTML = profView(id); el.hidden = false; }
+function hideProf() { var el = document.getElementById('prof'); if (el) { el.hidden = true; el.innerHTML = ''; } PHOTO = null; }
+function openEditor(first) {
+  if (!ME) return;
+  PHOTO = null;
+  var p = PROF[ME] || {}, nm = p.name || NAMES[ME] || '';
+  function fld(id, label, inner) { return '<label class="f" for="' + id + '"><span>' + esc(label) + '</span>' + inner + '</label>'; }
+  var el = document.getElementById('prof');
+  el.innerHTML = '<div class="pcard" role="dialog" aria-modal="true"><button type="button" class="pclose" data-profact="close" aria-label="Close">×</button>' +
+    '<h2 class="ptitle">' + esc(t('pEdit')) + '</h2>' + (first ? '<p class="pintro">' + esc(t('pIntro')) + '</p>' : '') +
+    '<form id="profForm" novalidate>' +
+    '<div class="photo"><span id="pavbox">' + avatarHtml(ME, 'xl') + '</span><label class="plink"><input class="vh" type="file" id="p-file" accept="image/*"><span id="p-ptxt">' + esc(t(safeUrl(p.avatar) ? 'pChange' : 'pPhoto')) + '</span></label></div>' +
+    fld('p-name', t('aName'), '<input id="p-name" maxlength="60" autocomplete="name" value="' + esc(nm) + '">') +
+    fld('p-job', t('pJob'), '<input id="p-job" maxlength="80" placeholder="' + esc(t('pJobPh')) + '" value="' + esc(p.job || '') + '">') +
+    fld('p-city', t('pCity'), '<input id="p-city" maxlength="60" value="' + esc(p.city || '') + '">') +
+    fld('p-bio', t('pBio'), '<textarea id="p-bio" maxlength="400" placeholder="' + esc(t('pBioPh')) + '">' + esc(p.bio || '') + '</textarea>') +
+    fld('p-int', t('pInt'), '<input id="p-int" maxlength="120" placeholder="' + esc(t('pIntPh')) + '" value="' + esc(p.interests || '') + '">') +
+    '<div class="perr" id="p-err" role="alert"></div>' +
+    '<div class="actions"><button class="slip" type="submit"><span>' + esc(t('pSave')) + '</span><span>→</span></button></div>' +
+    (first ? '<button type="button" class="authswap" data-profact="close">' + esc(t('pSkip')) + '</button>' : '') +
+    '</form></div>';
+  el.hidden = false;
+}
+function readPhoto(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var N = 512, w = img.naturalWidth, h = img.naturalHeight, m = Math.min(w, h), c = document.createElement('canvas');
+      c.width = c.height = N; c.getContext('2d').drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, N, N);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (b) { b ? res({ blob: b, url: c.toDataURL('image/jpeg', 0.85) }) : rej(); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+function saveProfile() {
+  var g = function (id) { return document.getElementById(id).value.trim(); };
+  var err = document.getElementById('p-err'), btn = document.querySelector('#profForm .slip');
+  err.textContent = '';
+  var row = { id: ME, name: g('p-name').slice(0, 60), job: g('p-job').slice(0, 80), city: g('p-city').slice(0, 60), bio: g('p-bio').slice(0, 400), interests: g('p-int').slice(0, 120) };
+  if (!row.name) { err.textContent = t('aErr'); return; }
+  btn.disabled = true;
+  var up = Promise.resolve();
+  if (PHOTO) {
+    up = P(SB.storage.from('avatars').upload(ME + '/avatar.jpg', PHOTO, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' })).then(function () {
+      row.avatar_url = SB.storage.from('avatars').getPublicUrl(ME + '/avatar.jpg').data.publicUrl + '?v=' + Date.now();
+    }, function (e) { try { console.error('photo upload', e); } catch (x) {} var er = new Error(t('pPhotoErr')); er.mine = 1; throw er; });
+  }
+  up.then(function () { return P(SB.from('profiles').upsert(row)); }).then(function () {
+    var old = PROF[ME] || {};
+    PROF[ME] = { name: row.name, avatar: row.avatar_url || old.avatar || '', bio: row.bio, job: row.job, city: row.city, interests: row.interests };
+    NAMES[ME] = row.name;
+    hideProf(); toast(t('pSaved')); rebuild(); drawMe();
+  }).catch(function (e) {
+    btn.disabled = false;
+    try { console.error('profile save', e); } catch (x) {}
+    var m = e && e.mine ? e.message : t('tErr') + (e && e.message ? ' (' + String(e.message).slice(0, 90) + ')' : '');
+    err.textContent = m;
+  });
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-prof],[data-profact]');
+  if (!b) { if (ev.target.id === 'prof') hideProf(); return; }
+  if (b.hasAttribute('data-prof')) {
+    var id = b.getAttribute('data-prof'); if (id === '__me') id = ME;
+    if (!ME) { needAuth(); return; }
+    if (id) showProfile(id);
+    return;
+  }
+  var a = b.getAttribute('data-profact');
+  if (a === 'close') hideProf(); else if (a === 'edit') openEditor(false); else if (a === 'out') { hideProf(); SB.auth.signOut(); }
+});
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') hideProf(); });
+document.addEventListener('submit', function (ev) { if (ev.target.id === 'profForm') { ev.preventDefault(); saveProfile(); } });
+document.addEventListener('change', function (ev) {
+  if (ev.target.id !== 'p-file' || !ev.target.files || !ev.target.files[0]) return;
+  readPhoto(ev.target.files[0]).then(function (r) {
+    PHOTO = r.blob;
+    document.getElementById('pavbox').innerHTML = '<span class="pav xl"><img src="' + r.url + '" alt=""></span>';
+    document.getElementById('p-ptxt').textContent = t('pChange');
+  }, function () { document.getElementById('p-err').textContent = t('pPhotoErr'); });
+});
+
 
 document.addEventListener('focusin', function (e) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.id !== 'lang') document.body.classList.add('typing'); });
 document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.body.classList.remove('typing'); }, 60); });
@@ -1802,7 +1983,8 @@ function setMe(session) {
 function updateAuthBtn() {
   var b = document.getElementById('authbtn'); if (!b) return;
   b.textContent = t(ME ? 'aOut' : 'aIn'); b.classList.toggle('in', !ME);
-  b.hidden = !LIVE;
+  b.hidden = !LIVE || !!ME;
+  drawMe();
 }
 function needAuth() { AUTHMODE = 'in'; showAuth(); toast(t('aNeed')); return true; }
 function authHtml() {
@@ -1843,7 +2025,7 @@ document.addEventListener('submit', function (ev) {
   p.then(function (res) {
     go.disabled = false;
     if (res.error) { err.textContent = t('aErr'); return; }
-    if (res.data && res.data.session) { hideAuth(); }
+    if (res.data && res.data.session) { var wasUp = AUTHMODE === 'up'; hideAuth(); if (wasUp) setTimeout(function () { openEditor(true); }, 300); }
     else { err.style.color = '#2F7A52'; err.textContent = t('aCheck'); }
   }, function () { go.disabled = false; err.textContent = t('aErr'); });
 });
@@ -1854,7 +2036,8 @@ document.addEventListener('submit', function (ev) {
     SB = window.supabase.createClient(CFG.url, CFG.key);
     LIVE = true; DB = DBA;
     window.__user = { profiles: function (ids) {
-      return P(SB.from('profiles').select('id,name').in('id', ids)).then(function (res) { var o = {}; (res.data || []).forEach(function (r) { o[r.id] = { name: r.name }; }); return o; });
+      var map = function (res) { var o = {}; (res.data || []).forEach(function (r) { o[r.id] = { name: r.name, avatar: r.avatar_url || '', bio: r.bio || '', job: r.job || '', city: r.city || '', interests: r.interests || '' }; }); return o; };
+      return P(SB.from('profiles').select('id,name,avatar_url,bio,job,city,interests').in('id', ids)).then(map, function () { return P(SB.from('profiles').select('id,name').in('id', ids)).then(map); });
     } };
     var got = await SB.auth.getSession();
     setMe(got && got.data && got.data.session);
