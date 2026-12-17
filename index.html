@@ -635,6 +635,37 @@ body { background: var(--bg); background-image: none; color: var(--text); font-f
 @keyframes ringdraw { to { stroke-dashoffset: 0; } }
 @keyframes logopulse { 50% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { #splash, #splash * { animation-delay: 0s !important; animation-duration: .01s !important; } #splash { animation-delay: 1.2s !important; } }
+
+/* ---- colours swapped: the old navy is now the text, the old text colour is the page ---- */
+:root {
+  color-scheme: light;
+  --bg: #F0EEF8; --card: #E6E3F3; --card-2: #DAD6EC; --text: #1B2130; --muted: #5A6280; --line: #CAC6E0;
+  --brand: #D9786C; --brand-hover: #C96A5E; --brand-soft: #B1473D; --ink-soft: #4F5876;
+}
+.wbtn { color: var(--text); }
+.wbtn:hover { color: var(--text); filter: brightness(.96); }
+.wbtn[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.wbtn[aria-pressed="true"]:hover { color: var(--bg); }
+.tk { box-shadow: 0 10px 22px -14px rgba(27, 33, 48, 0.55); }
+.empty { border-color: #A5A9C4; }
+.sheet { background: #fff; border: 1px solid var(--line); }
+.share input { background: #fff; border: 1px solid var(--line); }
+.chipbtn { background: var(--card-2); }
+.slip.alt, .chipbtn.alt, .sharerow2 .chipbtn.alt { background: var(--card-2); color: var(--text); }
+.back, .linkbtn, .plink { color: #B1473D; }
+.linkbtn.dang { color: #B1473D; }
+.perr { color: #B1473D; }
+.authbtn.in { color: #fff; background: #C4574B; }
+nav { background: rgba(27, 33, 48, 0.97) !important; border: 1px solid #38425A !important; box-shadow: 0 10px 28px rgba(27, 33, 48, 0.35) !important; }
+nav button { color: #AEB6CE !important; }
+nav button[aria-current="page"] { color: #fff !important; }
+.pcard, .lcard { box-shadow: 0 20px 60px rgba(27, 33, 48, .35); }
+.pbio { background: var(--card); }
+.langpick select, .authbtn { background: var(--card-2); color: var(--text); }
+#profForm .f input, #profForm .f textarea { background: #fff; }
+.rad { background: #fff; }
+.mebtn { border-color: var(--line); }
+.legal { border-top-color: var(--line); }
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect class="tile" width="64" height="64" rx="18" fill="#EDA89F"/><circle class="ring" cx="32" cy="32" r="17" fill="none" stroke="#F6F1E2" stroke-opacity=".5" stroke-width="3"/><circle class="d d1" cx="32" cy="15" r="6.5" fill="#F6F1E2"/><circle class="d d2" cx="17.3" cy="40.5" r="6.5" fill="#F6F1E2"/><circle class="d d3" cx="46.7" cy="40.5" r="6.5" fill="#F6F1E2"/></svg><div class="sname">Gather</div></div>
