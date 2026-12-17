@@ -501,6 +501,34 @@ body.colorful .back, body.colorful .linkbtn, body.colorful .loc { color: #1D1A3A
 #profForm .f > span { display: block; margin: 0 0 5px 2px; font-size: .82rem; font-weight: 700; color: var(--muted); }
 #profForm .f input, #profForm .f textarea { background: var(--bg); border: 1px solid var(--line); }
 #profForm .f textarea { min-height: 96px; resize: none; }
+
+/* ---- safety, legal ---- */
+.plinks { display: flex; justify-content: center; gap: 18px; margin-top: 16px; flex-wrap: wrap; }
+.pcard .actions .linkbtn { display: block; margin: 12px auto 0; }
+.linkbtn.dang { color: #F4A9A4; }
+.pcard .lead { color: var(--muted); font-size: .92rem; margin: 0 0 12px; text-align: center; }
+.reasons { display: grid; gap: 8px; margin: 0 0 12px; }
+.rad { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; cursor: pointer; font-weight: 600; }
+.rad input { width: 20px; height: 20px; flex: none; accent-color: #EDA89F; margin: 0; }
+.blkrow { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.blkrow:first-of-type { border-top: 0; }
+.blkrow .ppn { flex: 1; font-weight: 700; }
+.chipbtn.sm { padding: 7px 14px; }
+.legal { margin: 34px 0 120px; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: .85rem; display: flex; gap: 6px 16px; justify-content: center; flex-wrap: wrap; }
+.legal button, .legal a { border: 0; background: none; padding: 4px 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; }
+#legal[hidden] { display: none; }
+#legal { position: fixed; inset: 0; z-index: 230; background: rgba(10, 14, 25, .7); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.lcard { position: relative; width: 100%; max-width: 640px; max-height: 90vh; max-height: 90dvh; overflow: auto; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 22px; padding: 28px 22px 22px; line-height: 1.6; }
+.lcard h2 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 800; padding-right: 36px; }
+.lcard h3 { margin: 20px 0 6px; font-size: 1rem; font-weight: 800; }
+.lcard p, .lcard li { font-size: .93rem; overflow-wrap: anywhere; }
+.lcard ul { padding-left: 20px; margin: 6px 0; }
+.lcard a { color: var(--brand); }
+.ldate { color: var(--muted); font-size: .85rem; }
+.agree { display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; line-height: 1.4; margin: 2px 0 10px; color: #333; }
+.authcard .agree input { display: inline-block; width: 20px; height: 20px; flex: none; margin: 1px 0 0; padding: 0; border: 0; accent-color: #BC3F3F; }
+.alink { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #B3261E; text-decoration: underline; cursor: pointer; }
+.agree span { min-width: 0; }
 /* ---- Gather: night-navy page, pastel tickets, typewriter + handwriting ---- */
 :root {
   color-scheme: dark;
@@ -620,6 +648,7 @@ body { background: var(--bg); background-image: none; color: var(--text); font-f
   <p class="lede" id="lede"></p>
   <p class="count" id="count"></p>
   <main id="main"></main>
+  <footer class="legal"><button type="button" data-legal="privacy">Privacy policy</button><button type="button" data-legal="terms">Terms</button><a href="mailto:CONTACT_EMAIL_HERE">Contact</a></footer>
 </div>
 
 <nav aria-label="Main">
@@ -631,6 +660,7 @@ body { background: var(--bg); background-image: none; color: var(--text); font-f
 </nav>
 <div id="auth" hidden></div>
 <div id="prof" hidden></div>
+<div id="legal" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -641,6 +671,7 @@ var I = {
 en: {
   search: "Search plans or places…",
   aSending: "Sending…", aSent: "Invitations sent to {n}", aSendFail: "Couldn't send the invitations. Try again.", aMailNote: "Gather emails the invitation for you.",
+  sReport: "Report this plan", sReportUser: "Report this person", sBlock: "Block", sUnblock: "Unblock", sReportLead: "Tell us what's wrong. Reports are private and a person reviews them. The other person is not told who reported.", sWhySpam: "Spam or advertising", sWhyUnsafe: "Scam or unsafe", sWhyHarass: "Harassment or hate", sWhySexual: "Inappropriate or sexual content", sWhyFake: "Fake or misleading", sWhyOther: "Something else", sDetails: "Details (optional)", sSend: "Send report", sPickWhy: "Please choose a reason.", sReported: "Thanks. We'll review this.", sAlready: "You already reported this. Thanks.", sBlockedToast: "Blocked. You won't see their plans.", sBlockTap: "Tap again to block", sUnblocked: "Unblocked", sBlockedList: "Blocked people", sNoBlocks: "You haven't blocked anyone.", sDelAcct: "Delete my account", sDelTap: "Tap again to delete everything", sDelWarn: "This permanently deletes your account, profile, photo, plans and joins.", sDelDone: "Your account was deleted.", sPrivacy: "Privacy policy", sTerms: "Terms", sContact: "Contact", sClose: "Close", sAgree: "I am 18 or older and agree to the {terms} and {privacy}.", sAgreeErr: "Please tick the box to continue.",
   pMy: "My profile", pEdit: "Edit profile", pSave: "Save profile", pSaved: "Profile saved", pPhoto: "Add a photo", pChange: "Change photo", pJob: "What you do", pJobPh: "Designer, student, nurse…", pCity: "Where you live", pBio: "About you", pBioPh: "A few lines so people know who to expect", pInt: "Interests", pIntPh: "hiking, board games, chai", pGoing: "Who's going", pNoOne: "No one else yet", pNoBio: "No details yet.", pPhotoErr: "Couldn't upload the photo", pIntro: "Add a photo and a few lines so people know who they're meeting.", pSkip: "Skip for now",
   aIn: "Sign in", aUp: "Create account", aEmail: "Email", aPass: "Password (6+ characters)", aName: "Your name", aOut: "Sign out", aToUp: "New here? Create an account", aToIn: "Already have an account? Sign in", aNeed: "Please sign in first", aErr: "That didn't work. Check your details and try again.", aCheck: "Check your email to confirm your account, then sign in.",
   delSure: "Yes, delete it", delNo: "Keep it", tDeleted: "Plan deleted",
@@ -1489,7 +1520,7 @@ function viewDetail(e) {
       '<div><span>' + esc(t('rSpots')) + '</span><span>' + esc(mine ? t('inOf', { a: e.going, b: e.cap }) : (left > 0 ? t('leftN', { n: left }) : t('noneLeft'))) + '</span></div>' +
     '</div>' +
     whoBlock(e) + '<div class="sticky"><b>' + esc(mine ? t('yourNote') : t('fromName', { name: e.host })) + '</b>' + esc(e.desc || t('noDetails')) + '</div>' +
-    '<div class="actions">' + act + edit + mapl + cancel + del + '</div>' + shareBlock(e) + '</div>';
+    '<div class="actions">' + act + edit + mapl + cancel + del + '</div>' + shareBlock(e) + reportLink(e) + '</div>';
 }
 
 function viewHost() {
@@ -1756,7 +1787,7 @@ render();
 function rebuild() {
   var today = iso(0), cnt = {}, mine = {};
   RS.forEach(function (r) { cnt[r.eventId] = (cnt[r.eventId] || 0) + 1; if (r.uid === ME) mine[r.eventId] = true; });
-  events = RAW.filter(function (e) { return e.date && e.date >= today; }).map(function (e) {
+  events = RAW.filter(function (e) { return e.date && e.date >= today && !BLK[e.hostId]; }).map(function (e) {
     return { id: e.id, city: String(e.city || ''), title: String(e.title || ''), date: e.date, time: String(e.time || ''), place: String(e.place || ''), cap: Math.max(1, +e.cap || 1), desc: String(e.desc || ''), hostId: e.hostId, host: e.hostId === ME ? 'You' : (NAMES[e.hostId] || t('someone')), going: cnt[e.id] || 0, joined: !!mine[e.id], lat: typeof e.lat === 'number' ? e.lat : null, lng: typeof e.lng === 'number' ? e.lng : null };
   });
   READY = true;
@@ -1783,6 +1814,7 @@ function resolveNames() {
   RAW.forEach(function (e) { want(e.hostId); });
   RS.forEach(function (r) { want(r.uid); });
   want(ME);
+  Object.keys(BLK).forEach(want);
   if (!ids.length) return;
   ids.forEach(function (id) { PEND[id] = 1; });
   window.__user.profiles(ids).then(function (ps) {
@@ -1798,7 +1830,7 @@ function whoBlock(e) {
   if (!LIVE || !ME) return '';
   var ids = [], others = 0;
   if (e.hostId) ids.push(e.hostId);
-  RS.forEach(function (r) { if (String(r.eventId) === String(e.id) && ids.indexOf(r.uid) < 0) { ids.push(r.uid); others++; } });
+  RS.forEach(function (r) { if (!BLK[r.uid] && String(r.eventId) === String(e.id) && ids.indexOf(r.uid) < 0) { ids.push(r.uid); others++; } });
   var items = ids.map(function (id) {
     var nm = id === ME ? t('you') : ((PROF[id] && PROF[id].name) || NAMES[id] || t('someone'));
     return '<button type="button" class="pp" data-prof="' + esc(id) + '">' + avatarHtml(id, 'md') + '<span class="ppn">' + esc(nm) + '</span>' + (id === e.hostId ? '<em>' + esc(t('rHost')) + '</em>' : '') + '</button>';
@@ -1813,7 +1845,7 @@ function profView(id) {
     (p.job ? '<div class="pjob">' + esc(p.job) + '</div>' : '') + (p.city ? '<div class="pcity">' + esc(p.city) + '</div>' : '') + '</div>' +
     (p.bio ? '<div class="pbio">' + esc(p.bio) + '</div>' : '<div class="pbio none">' + esc(t('pNoBio')) + '</div>') +
     (ints.length ? '<div class="pchips">' + ints.map(function (x, i) { return '<span style="background:' + TCOL[i % TCOL.length][0] + '">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
-    (me ? '<div class="actions"><button type="button" class="slip" data-profact="edit"><span>' + esc(t('pEdit')) + '</span><span>✎</span></button><button type="button" class="linkbtn" data-profact="out">' + esc(t('aOut')) + '</button></div>' : '') + '</div>';
+    (me ? '<div class="actions"><button type="button" class="slip" data-profact="edit"><span>' + esc(t('pEdit')) + '</span><span>✎</span></button><button type="button" class="linkbtn" data-profact="out">' + esc(t('aOut')) + '</button><button type="button" class="linkbtn" data-safeact="blocked">' + esc(t('sBlockedList')) + '</button><button type="button" class="linkbtn dang" data-safeact="delacct">' + esc(t('sDelAcct')) + '</button></div>' : '<div class="plinks"><button type="button" class="linkbtn" data-rep="user:' + esc(id) + '">' + esc(t('sReportUser')) + '</button><button type="button" class="linkbtn" data-blk="' + esc(id) + '">' + esc(BLK[id] ? t('sUnblock') : t('sBlock')) + '</button></div>') + '</div>';
 }
 function showProfile(id) { var el = document.getElementById('prof'); el.innerHTML = profView(id); el.hidden = false; }
 function hideProf() { var el = document.getElementById('prof'); if (el) { el.hidden = true; el.innerHTML = ''; } PHOTO = null; }
@@ -1899,6 +1931,96 @@ document.addEventListener('change', function (ev) {
   }, function () { document.getElementById('p-err').textContent = t('pPhotoErr'); });
 });
 
+var BLK = {}, LEGALTXT = {"privacy": "<h2>Privacy policy<\/h2>\n<p class=\"ldate\">Last updated: 6 December 2026<\/p>\n<p>Gather lets people post plans and meet others who join them. This page explains what personal data we handle, why, and what your choices are. We try to keep it short and plain.<\/p>\n<h3>Who we are<\/h3>\n<p>Gather is a small independent service run by an individual based in Estonia (\"we\"). We are responsible for your personal data. Contact: <a href=\"mailto:CONTACT_EMAIL_HERE\">CONTACT_EMAIL_HERE<\/a>.<\/p>\n<h3>What we collect<\/h3>\n<ul>\n<li><b>Account:<\/b> your email address and a password. The password is stored scrambled by our sign-in provider, so we cannot read it.<\/li>\n<li><b>Profile:<\/b> your name (required). Photo, what you do, city, \"about you\" and interests are optional and entirely your choice.<\/li>\n<li><b>Plans you post:<\/b> title, date, time, place, optional map position, description and number of places.<\/li>\n<li><b>Joining:<\/b> which plans you joined.<\/li>\n<li><b>Invitations:<\/b> when you send an invitation by email, the address you typed is passed to our email provider to deliver it. We do not store those addresses. We only keep a count of how many invitations you sent, to apply a daily limit.<\/li>\n<li><b>Reports and blocks:<\/b> reports you send us (what, why and your note) and the people you block.<\/li>\n<li><b>On your device:<\/b> your language, your city and your sign-in session are kept in your browser's storage so the app works. We do not use advertising or tracking cookies and we do not run analytics.<\/li>\n<\/ul>\n<h3>Who can see what<\/h3>\n<ul>\n<li>Plans (title, date, place, description, host name and how many people joined) can be seen by anyone who opens the site or a plan link, even without an account.<\/li>\n<li>Your photo, what you do, city, \"about you\", interests and the list of people who joined a plan can be seen by signed-in users.<\/li>\n<li>Your name can be seen by anyone viewing a plan you host or joined.<\/li>\n<li>Photos are stored at a web address. Anyone who has that exact address can open the image.<\/li>\n<li>Do not put anything private in a plan description or profile.<\/li>\n<\/ul>\n<h3>Why we use your data<\/h3>\n<ul>\n<li>To provide the service you asked for: your account, plans, joining and invitations (contract).<\/li>\n<li>To keep people safe and prevent abuse, such as handling reports and limiting invitations (legitimate interests).<\/li>\n<li>Optional profile details are shared because you choose to add them (consent). You can remove them at any time.<\/li>\n<\/ul>\n<h3>Who processes data for us<\/h3>\n<ul>\n<li><b>Supabase<\/b>: database, sign-in and photo storage. Our project is hosted in the EU (Ireland).<\/li>\n<li><b>Resend<\/b>: sends invitation emails. It may process data outside the EU.<\/li>\n<li><b>GitHub<\/b>: hosts the website and sees technical data such as your IP address when the page loads.<\/li>\n<li><b>Google Fonts<\/b> and <b>jsDelivr<\/b>: the page loads fonts and a code library from them, so they also see your IP address.<\/li>\n<\/ul>\n<p>Links to Google Maps only open when you tap them. We do not sell your data and we do not use it for advertising.<\/p>\n<h3>How long we keep it<\/h3>\n<p>We keep your data until you delete your account. In the app, open your profile and choose <b>Delete my account<\/b>. This permanently removes your account, profile, photo, plans and joins. Reports about other people may be kept as long as needed to keep the service safe.<\/p>\n<h3>Your rights<\/h3>\n<p>You can ask to see, correct, delete or export your data, to restrict or object to how we use it, and to withdraw consent. You can edit your profile and delete your account yourself in the app, or write to us at <a href=\"mailto:CONTACT_EMAIL_HERE\">CONTACT_EMAIL_HERE<\/a>. You can also complain to the Estonian Data Protection Inspectorate (Andmekaitse Inspektsioon, aki.ee) or to the authority in your own country.<\/p>\n<h3>Age<\/h3>\n<p>Gather is for people aged 18 or older. If you believe a child has an account, tell us and we will remove it.<\/p>\n<h3>Changes<\/h3>\n<p>If we change this policy in a meaningful way, we will update the date at the top.<\/p>\n", "terms": "<h2>Terms of use<\/h2>\n<p class=\"ldate\">Last updated: 6 December 2026<\/p>\n<h3>1. What Gather is<\/h3>\n<p>Gather is a place to post plans and join plans made by others. We provide the platform only. We do not organise the plans, we are not a party to anything agreed between users, and we do not check who anyone really is.<\/p>\n<h3>2. Who can use it<\/h3>\n<p>You must be 18 or older, give accurate information and keep your sign-in details to yourself. One person, one account.<\/p>\n<h3>3. Your content<\/h3>\n<p>You keep ownership of what you post (plans, photo, profile text). You allow us to show it inside Gather so the service works. You are responsible for it, and you must have the right to use any photo you upload.<\/p>\n<h3>4. Rules<\/h3>\n<p>Do not use Gather to:<\/p>\n<ul>\n<li>break the law or encourage dangerous activity;<\/li>\n<li>harass, threaten, discriminate against or spread hate about anyone;<\/li>\n<li>post sexual content or use plans to look for sexual services;<\/li>\n<li>scam, spam, advertise without permission or pretend to be someone else;<\/li>\n<li>share other people's private information;<\/li>\n<li>contact or target anyone under 18;<\/li>\n<li>send invitation emails to people who would not expect them;<\/li>\n<li>scrape, overload or try to break the service.<\/li>\n<\/ul>\n<h3>5. Meeting in person<\/h3>\n<p>Meeting people carries risk. You take part in plans at your own responsibility. Meet in a public place first, tell a friend where you are going, and leave if something feels wrong. Take extra care with plans that involve staying at someone's home. In an emergency call your local emergency number (112 in the EU).<\/p>\n<h3>6. Reports, blocking and removal<\/h3>\n<p>Use <b>Report<\/b> on any plan or profile to tell us about a problem, and <b>Block<\/b> to stop seeing someone and stop them joining your plans. We may remove content or suspend accounts that break these rules, and for serious cases we may do so without warning.<\/p>\n<h3>7. No guarantees<\/h3>\n<p>Gather is provided \"as is\". It may change, be unavailable or stop at any time. To the extent the law allows, we are not responsible for what users do, for plans that are cancelled or go badly, or for losses that come from using the service. Nothing in these terms limits liability that cannot be limited by law, such as for intentional harm or for death or personal injury caused by negligence, and it does not affect your rights as a consumer.<\/p>\n<h3>8. Changes and law<\/h3>\n<p>We may update these terms and will change the date above when we do. Continuing to use Gather after a change means you accept it. These terms are governed by the laws of Estonia, without taking away mandatory consumer rights where you live.<\/p>\n<h3>9. Contact<\/h3>\n<p><a href=\"mailto:CONTACT_EMAIL_HERE\">CONTACT_EMAIL_HERE<\/a><\/p>\n"};
+function loadBlocks() {
+  if (!ME || !LIVE) { BLK = {}; return; }
+  P(SB.from('blocks').select('blocked_id')).then(function (res) {
+    BLK = {}; (res.data || []).forEach(function (r) { BLK[r.blocked_id] = 1; }); rebuild();
+  }).catch(function () {});
+}
+function reportLink(e) {
+  if (!LIVE || e.host === 'You') return '';
+  return '<div class="plinks"><button type="button" class="linkbtn" data-rep="event:' + esc(e.id) + '">' + esc(t('sReport')) + '</button></div>';
+}
+function openLegal(which) {
+  var el = document.getElementById('legal'); if (!el || !LEGALTXT[which]) return;
+  el.innerHTML = '<div class="lcard" role="dialog" aria-modal="true"><button type="button" class="pclose" data-safeact="closelegal" aria-label="' + esc(t('sClose')) + '">×</button>' + LEGALTXT[which] + '</div>';
+  el.hidden = false; el.firstChild.scrollTop = 0;
+}
+function closeLegal() { var el = document.getElementById('legal'); if (el) { el.hidden = true; el.innerHTML = ''; } if (/^#(privacy|terms)$/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
+function nameOf(id) { return (PROF[id] && PROF[id].name) || NAMES[id] || t('someone'); }
+var REASONS = [['spam', 'sWhySpam'], ['unsafe', 'sWhyUnsafe'], ['harass', 'sWhyHarass'], ['sexual', 'sWhySexual'], ['fake', 'sWhyFake'], ['other', 'sWhyOther']];
+function openReport(kind, id) {
+  if (!ME) { needAuth(); return; }
+  var el = document.getElementById('prof');
+  el.innerHTML = '<div class="pcard" role="dialog" aria-modal="true"><button type="button" class="pclose" data-profact="close" aria-label="' + esc(t('sClose')) + '">×</button>' +
+    '<h2 class="ptitle">' + esc(t(kind === 'user' ? 'sReportUser' : 'sReport')) + '</h2><p class="lead">' + esc(t('sReportLead')) + '</p>' +
+    '<form id="repForm" data-kind="' + esc(kind) + '" data-id="' + esc(id) + '" novalidate><div class="reasons">' +
+    REASONS.map(function (r) { return '<label class="rad"><input type="radio" name="r-why" value="' + r[0] + '"><span>' + esc(t(r[1])) + '</span></label>'; }).join('') +
+    '</div><label class="f" for="r-det"><span>' + esc(t('sDetails')) + '</span><textarea id="r-det" maxlength="500"></textarea></label>' +
+    '<div class="perr" id="r-err" role="alert"></div><div class="actions"><button class="slip" type="submit"><span>' + esc(t('sSend')) + '</span><span>→</span></button></div></form></div>';
+  el.hidden = false;
+}
+function submitReport(form) {
+  var why = form.querySelector('input[name=r-why]:checked'), err = document.getElementById('r-err'), btn = form.querySelector('.slip');
+  if (!why) { err.textContent = t('sPickWhy'); return; }
+  err.textContent = '';
+  btn.disabled = true;
+  P(SB.from('reports').insert({ target_type: form.getAttribute('data-kind'), target_id: form.getAttribute('data-id'), reason: why.value, details: document.getElementById('r-det').value.trim().slice(0, 500) })).then(function () {
+    hideProf(); toast(t('sReported'));
+  }, function (e) {
+    if (e && e.code === '23505') { hideProf(); toast(t('sAlready')); return; }
+    btn.disabled = false; err.textContent = t('tErr') + (e && e.message ? ' (' + String(e.message).slice(0, 90) + ')' : '');
+  });
+}
+function blockUser(id, btn) {
+  if (!ME) { needAuth(); return; }
+  if (BLK[id]) { unblockUser(id); return; }
+  if (btn && !btn.getAttribute('data-armed')) { btn.setAttribute('data-armed', '1'); btn.textContent = t('sBlockTap'); return; }
+  P(SB.from('blocks').insert({ blocked_id: id })).then(function () {
+    BLK[id] = 1; hideProf(); toast(t('sBlockedToast')); rebuild();
+  }, function (e) { toast(t('tErr') + (e && e.message ? ' (' + String(e.message).slice(0, 90) + ')' : '')); });
+}
+function unblockUser(id) {
+  P(SB.from('blocks').delete().eq('blocked_id', id)).then(function () {
+    delete BLK[id]; toast(t('sUnblocked')); rebuild();
+    if (!document.getElementById('prof').hidden && document.getElementById('blkList')) openBlocked(); else if (!document.getElementById('prof').hidden) showProfile(id);
+  }, function (e) { toast(t('tErr')); });
+}
+function openBlocked() {
+  var ids = Object.keys(BLK), el = document.getElementById('prof');
+  el.innerHTML = '<div class="pcard" role="dialog" aria-modal="true"><button type="button" class="pclose" data-profact="close" aria-label="' + esc(t('sClose')) + '">×</button>' +
+    '<h2 class="ptitle">' + esc(t('sBlockedList')) + '</h2><div id="blkList">' +
+    (ids.length ? ids.map(function (id) { return '<div class="blkrow">' + avatarHtml(id, 'md') + '<span class="ppn">' + esc(nameOf(id)) + '</span><button type="button" class="chipbtn sm" data-blk="' + esc(id) + '">' + esc(t('sUnblock')) + '</button></div>'; }).join('') : '<p class="lead">' + esc(t('sNoBlocks')) + '</p>') +
+    '</div></div>';
+  el.hidden = false;
+}
+function deleteAccount(btn) {
+  if (!btn.getAttribute('data-armed')) {
+    btn.setAttribute('data-armed', '1'); btn.textContent = t('sDelTap');
+    var w = document.createElement('p'); w.className = 'lead'; w.textContent = t('sDelWarn'); btn.parentNode.insertBefore(w, btn); return;
+  }
+  btn.disabled = true;
+  var done = function () { return P(SB.rpc('delete_my_account')); };
+  SB.storage.from('avatars').remove([ME + '/avatar.jpg']).then(done, done).then(function () {
+    hideProf(); PROF = {}; SB.auth.signOut(); toast(t('sDelDone'));
+  }, function (e) { btn.disabled = false; toast(t('tErr') + (e && e.message ? ' (' + String(e.message).slice(0, 90) + ')' : '')); });
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-rep],[data-blk],[data-legal],[data-safeact]');
+  if (!b) { if (ev.target.id === 'legal') closeLegal(); return; }
+  if (b.hasAttribute('data-legal')) { openLegal(b.getAttribute('data-legal')); return; }
+  if (b.hasAttribute('data-rep')) { var p = b.getAttribute('data-rep').split(':'); openReport(p[0], p.slice(1).join(':')); return; }
+  if (b.hasAttribute('data-blk')) { blockUser(b.getAttribute('data-blk'), b); return; }
+  var a = b.getAttribute('data-safeact');
+  if (a === 'closelegal') closeLegal(); else if (a === 'blocked') openBlocked(); else if (a === 'delacct') deleteAccount(b);
+});
+document.addEventListener('submit', function (ev) { if (ev.target.id === 'repForm') { ev.preventDefault(); submitReport(ev.target); } });
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeLegal(); });
+function readLegalHash() { var m = (location.hash || '').match(/^#(privacy|terms)$/); if (m) openLegal(m[1]); }
+window.addEventListener('hashchange', readLegalHash);
+setTimeout(readLegalHash, 0);
+
 
 document.addEventListener('focusin', function (e) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.id !== 'lang') document.body.classList.add('typing'); });
 document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.body.classList.remove('typing'); }, 60); });
@@ -1976,7 +2098,8 @@ function setMe(session) {
     var nm = session.user.user_metadata && session.user.user_metadata.name;
     if (nm) NAMES[ME] = nm;
     hideAuth();
-  } else if (was) { S.tab = 'browse'; S.detail = null; S.editing = null; S.confirmDel = null; }
+    try { loadBlocks(); } catch (e) {}
+  } else if (was) { BLK = {}; S.tab = 'browse'; S.detail = null; S.editing = null; S.confirmDel = null; }
   updateAuthBtn();
   if (READY && was !== ME) rebuild();
 }
@@ -1995,6 +2118,7 @@ function authHtml() {
     (up ? '<input id="a-name" type="text" autocomplete="name" maxlength="60" placeholder="' + esc(t('aName')) + '">' : '') +
     '<input id="a-email" type="email" autocomplete="email" inputmode="email" placeholder="' + esc(t('aEmail')) + '">' +
     '<input id="a-pass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" placeholder="' + esc(t('aPass')) + '">' +
+    (up ? '<label class="agree"><input id="a-agree" type="checkbox"><span>' + t('sAgree', { terms: '<button type="button" class="alink" data-legal="terms">' + esc(t('sTerms')) + '</button>', privacy: '<button type="button" class="alink" data-legal="privacy">' + esc(t('sPrivacy')) + '</button>' }) + '</span></label>' : '') +
     '<div class="autherr" id="a-err" role="alert"></div>' +
     '<button type="submit" class="authgo">' + esc(t(up ? 'aUp' : 'aIn')) + '</button></form>' +
     '<button type="button" class="authswap" data-authact="swap">' + esc(t(up ? 'aToIn' : 'aToUp')) + '</button></div>';
@@ -2017,6 +2141,7 @@ document.addEventListener('submit', function (ev) {
   var nameEl = document.getElementById('a-name'), name = nameEl ? nameEl.value.trim() : '';
   var err = document.getElementById('a-err'), go = ev.target.querySelector('.authgo');
   err.textContent = '';
+  if (AUTHMODE === 'up' && !document.getElementById('a-agree').checked) { err.textContent = t('sAgreeErr'); return; }
   if (!MAILRE.test(email) || pass.length < 6 || (AUTHMODE === 'up' && !name)) { err.textContent = t('aErr'); return; }
   go.disabled = true;
   var p = AUTHMODE === 'up'
